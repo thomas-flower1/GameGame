@@ -2,6 +2,7 @@ package com.example.project
 
 import androidx.compose.ui.graphics.Color
 import android.os.Bundle
+import android.view.Menu
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -55,19 +56,36 @@ import kotlinx.coroutines.delay
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 
 
 // GLOBAL SCOPE
 enum class GameState {
-    PREPARE,
-    ATTACK,
-    ITEM
+    ACTION,
+    DIALOGUE
+
+}
+
+object GameManager {
+    // remember variables
+    var INTERACT_INDEX by mutableIntStateOf(0)
+    var GAME_STATE by mutableStateOf(GameState.ACTION)
+
+    // static variables
+    val DIALOGUE_DELAY = 85L
+    val ACTION: List<String> = listOf("ATTACK", "SPELL", "ITEM", "RUN")
+
+
+
+
+    // These need to initiazed from inside the composable
+    var SCREEN_HEIGHT: Dp = 0.dp
+    var SCREEN_WIDTH: Dp = 0.dp
 
 
 }
 
 
-var index by mutableIntStateOf(0) // this is the hotbar index
 
 
 
@@ -91,32 +109,44 @@ fun Game() {
 
     // INIT
     val configuration = LocalConfiguration.current
-    val gameManager: GameManager = GameManager(GameState.PREPARE, configuration)
-    val DIALOGUE_DELAY = 85L
+    GameManager.SCREEN_WIDTH = configuration.screenWidthDp.dp
+    GameManager.SCREEN_HEIGHT = configuration.screenHeightDp.dp
+
+
     val context = LocalContext.current
+
+    // Menu Options
+
+
+
+
+    Dpad(GameManager)
+
 
 
     var dialogue_visible by remember { mutableStateOf(true) }
+
+    menu(GameManager, GameManager.ACTION, GameManager.INTERACT_INDEX, false)
 
 
 
 
 
     // DIALOGUE
-    if(dialogue_visible) {
+    if(GameManager.GAME_STATE == GameState.DIALOGUE) {
         // reading the text
         var current_dialogue = read_random(context, "enemy.txt")
         println(current_dialogue)
 
         // calc how long the text is visible on the screen
         LaunchedEffect(current_dialogue) {
-            delay(DIALOGUE_DELAY * current_dialogue.length + 1000L)
+            delay(GameManager.DIALOGUE_DELAY * current_dialogue.length + 1000L)
             dialogue_visible = false
         }
 
 
         // printing the text character by character
-        dialogue(gameManager, current_dialogue, DIALOGUE_DELAY)
+        dialogue(GameManager, current_dialogue, GameManager.DIALOGUE_DELAY)
 
     }
 
@@ -125,283 +155,6 @@ fun Game() {
 
 }
 
-
-
-@Composable
-fun Hotbar() {
-    var currentIndex by remember {
-        mutableIntStateOf(0)
-    }
-
-
-
-
-
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column()
-        {
-
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-            )
-            {
-
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .border(2.dp, Color.Black)
-                        .padding(16.dp)
-
-                ) {
-                    if (index == 0) {
-                        Action("ATTACK", true)
-                    } else {
-                        Action("ATTACK", false)
-                    }
-
-
-                }
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .border(2.dp, Color.Black)
-                        .padding(16.dp)
-                ) {
-                    if (index == 1) {
-                        Action("ITEM", true)
-                    } else {
-                        Action("ITEM", false)
-                    }
-
-
-                }
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .border(2.dp, Color.Black)
-                        .padding(16.dp)
-                ) {
-                    if (index == 2) {
-                        Action("RUN", true)
-                    } else {
-                        Action("RUN", false)
-                    }
-
-
-                }
-
-
-            }
-
-
-
-
-
-        }
-    }
-}
-
-
-
-
-
-@Composable
-fun Dpad(){
-
-    // Defining the full screen
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-    )
-    {
-        // Box for the whole dpad - used to positon it on the screen
-        Box(
-            modifier = Modifier
-                .offset(28.dp, 550.dp)
-
-        ) {
-
-            Column(
-
-            ) {
-                // First row
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .fillMaxWidth(0.5f)
-                ) {
-                    Button(
-                        shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(0.dp),
-                        onClick = {
-
-
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.KeyboardArrowUp,
-                            contentDescription = "Move up",
-
-                            )
-
-                    }
-                }
-
-
-                // The middle row
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(0.5f)
-                ) {
-                    Button(
-                        shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(0.dp),
-                        onClick = {
-                            left(GameState.PREPARE)
-
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                            contentDescription = "Move up",
-
-                            )
-
-                    }
-
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    Button(
-                        shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(0.dp),
-                        onClick = {
-                            right(GameState.PREPARE)
-
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = "Move up",
-
-                            )
-
-                    }
-
-
-
-
-                }
-
-                // The last row
-                Row(
-
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .fillMaxWidth(0.5f)
-
-
-                ) {
-
-                    Button(
-                        shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(0.dp),
-                        onClick = {
-
-
-                        }
-                    ) {
-                        Icon(
-                            imageVector =  Icons.Filled.KeyboardArrowDown,
-                            contentDescription = "Move up",
-
-                        )
-
-                    }
-                }
-
-
-
-            }
-        }
-        Row(
-            modifier = Modifier
-                .offset(100.dp, 100.dp),
-        ) {
-            Text(text = index.toString())
-        }
-
-
-    }
-
-
-
-}
-
-fun left(state: GameState){
-    if(state == GameState.PREPARE) {
-        if (index > 0){
-            index--
-        } else {
-            index = 2
-        }
-
-
-    }
-}
-
-fun right(state: GameState){
-    if(state == GameState.PREPARE) {
-        if (index < 2){
-            index++
-        } else {
-            index = 0
-        }
-
-
-    }
-
-}
-
-
-
-@Composable
-fun Action(action: String, visible: Boolean) {
-
-
-
-    Row() {
-
-        Box(
-            modifier = Modifier
-                .height(32.dp),
-            contentAlignment = Alignment.Center
-
-        ) {
-            if (visible) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = "Forward"
-                )
-            }
-        }
-
-
-        Text(
-            text = action.uppercase(),
-            fontFamily = pixelOperator,
-            fontSize = 24.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .height(32.dp)
-        )
-    }
-
-}
 
 
 
