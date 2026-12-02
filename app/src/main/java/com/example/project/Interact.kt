@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -16,10 +19,12 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -138,15 +143,34 @@ fun Dpad(game: GameManager){
 
 
             }
+
+            // Creating the select buttons
+            Box(
+                modifier = Modifier
+                    .padding(start = game.SCREEN_WIDTH * 0.65f)
+            ) {
+                Button(
+                    onClick = {
+                        handler_a(game)
+                    },
+                    modifier = Modifier
+                        .size(48.dp),
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(0.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Black),
+                ) {
+                    Text("A")
+                }
+
+            }
         }
-
-
     }
 }
 
+
 fun handle_left(game: GameManager) {
 
-    if(game.GAME_STATE == GameState.ACTION) {
+    if(game.GAME_STATE == GameState.ACTION || game.GAME_STATE == GameState.ATTACK){
         game.INTERACT_INDEX = if (game.INTERACT_INDEX == 0) 3 else game.INTERACT_INDEX - 1
     }
 
@@ -154,7 +178,36 @@ fun handle_left(game: GameManager) {
 }
 
 fun handle_right(game: GameManager){
-    if(game.GAME_STATE == GameState.ACTION) {
+    if(game.GAME_STATE == GameState.ACTION || game.GAME_STATE == GameState.ATTACK) {
         game.INTERACT_INDEX = if (game.INTERACT_INDEX == 3) 0 else game.INTERACT_INDEX + 1
     }
+}
+
+fun handler_a(game: GameManager) {
+    if(game.GAME_STATE == GameState.ACTION) {
+        when(game.INTERACT_INDEX) {
+            0 -> game.GAME_STATE = GameState.ATTACK
+            1 -> game.GAME_STATE = GameState.SPELL
+            2 -> game.GAME_STATE = GameState.ITEM
+            3 -> game.GAME_STATE = GameState.RUN
+        }
+        game.PREV_GAME_STATE = GameState.ACTION
+    }
+
+     else if(game.GAME_STATE == GameState.ATTACK) {
+        when(game.INTERACT_INDEX) {
+            0 -> ENEMY.HEALTH -= 0.2f
+            1 -> ENEMY.HEALTH  -= 0.1f
+            2 -> ENEMY.STATUS = Status.STUN
+            3 -> ENEMY.STATUS = Status.SCARED
+        }
+
+        game.GAME_STATE = GameState.DIALOGUE
+        game.PREV_GAME_STATE = GameState.ATTACK
+    }
+
+    else if (game.GAME_STATE == GameState.DIALOGUE) {
+        game.GAME_STATE = GameState.ACTION
+    }
+
 }

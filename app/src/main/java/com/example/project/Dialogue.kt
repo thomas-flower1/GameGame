@@ -21,7 +21,7 @@ import kotlinx.coroutines.delay
 import com.example.project.ui.theme.pixelOperator
 import kotlin.random.Random
 import android.content.Context
-
+import androidx.compose.foundation.background
 
 
 @Composable
@@ -40,17 +40,18 @@ fun dialogue(game: GameManager, text: String, delay_duration: Long){
 
     // Drawing the text to the screen
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = verticalPadding) // this is not included in the border now
+                .background(Color.White)
                 .border(2.dp, Color.Black, RoundedCornerShape(8.dp))
                 .padding(16.dp)
                 .padding(bottom = game.SCREEN_HEIGHT * 0.1f)
                 .height(25.dp) // makes sure the border does not grow relative to the text growing
-
         ) {
             Text(
                 fontFamily = pixelOperator,

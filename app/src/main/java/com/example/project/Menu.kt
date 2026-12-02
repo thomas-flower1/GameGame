@@ -1,5 +1,6 @@
 package com.example.project
 
+import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 
 import androidx.compose.foundation.border
@@ -7,14 +8,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -22,16 +22,15 @@ import com.example.project.ui.theme.pixelOperator
 
 @Composable
 fun menu(game: GameManager, text: List<String>, index: Int, vertical: Boolean = true) {
+    // TODO update the function params
     // Function that displays the meus for moves, saving etc
-    val verticalPadding = game.SCREEN_HEIGHT * 0.3f
+    val verticalPadding = game.SCREEN_HEIGHT * 0.32f
 
     // This is like the icon
     if (vertical) {
+        // TODO
 
     } else {
-        if(text.size > 4 ) {
-            // error since we only want ot render for size 4 and below for this menu option
-        }
 
 
         // Outline box
@@ -40,6 +39,7 @@ fun menu(game: GameManager, text: List<String>, index: Int, vertical: Boolean = 
                 .padding(top=verticalPadding, start=game.SCREEN_WIDTH * 0.5f)
                 .width(game.SCREEN_WIDTH * 0.5f)
                 .border(2.dp, Color.Black)
+                .background(Color.White)
 
         ) {
             Column(
@@ -74,6 +74,25 @@ fun menu(game: GameManager, text: List<String>, index: Int, vertical: Boolean = 
         }
     }
 
+}
 
+@Composable
+fun draw_window(game: GameManager) {
+    // Function that draws the game window border
+    val verticalPadding = game.SCREEN_HEIGHT * 0.075F
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top=verticalPadding),
+        contentAlignment = Alignment.TopCenter
 
+    ) {
+        Box(
+            modifier = Modifier
+                .width(game.SCREEN_WIDTH * 0.99F)
+                .height(game.SCREEN_HEIGHT * 0.4F)
+                .border(2.dp, Color.Black),
+        )
+
+    }
 }

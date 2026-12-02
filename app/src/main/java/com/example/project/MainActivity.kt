@@ -1,5 +1,6 @@
 package com.example.project
 
+import android.R.attr.progress
 import androidx.compose.ui.graphics.Color
 import android.os.Bundle
 import android.view.Menu
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.currentRecomposeScope
@@ -54,6 +56,7 @@ import com.example.project.ui.theme.ProjectTheme
 import com.example.project.ui.theme.pixelOperator
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
@@ -62,27 +65,50 @@ import androidx.compose.ui.unit.Dp
 // GLOBAL SCOPE
 enum class GameState {
     ACTION,
-    DIALOGUE
+    DIALOGUE,
+    ATTACK,
+    SPELL,
+    ITEM,
+    RUN
+}
 
+enum class Status {
+    HEALTHY,
+    STUN,
+    ASLEEP,
+    BURN,
+    SCARED
 }
 
 object GameManager {
     // remember variables
     var INTERACT_INDEX by mutableIntStateOf(0)
     var GAME_STATE by mutableStateOf(GameState.ACTION)
+    var PREV_GAME_STATE by mutableStateOf(GameState.ACTION) // for the back button, shouldnt need a stack
 
     // static variables
     val DIALOGUE_DELAY = 85L
+    // TODO if have time allow the user to select which items they want to use
     val ACTION: List<String> = listOf("ATTACK", "SPELL", "ITEM", "RUN")
-
-
-
+    val ATTACKS: List<String> = listOf("PEWPEW", "TACKLE", "STUN", "BARK")
 
     // These need to initiazed from inside the composable
     var SCREEN_HEIGHT: Dp = 0.dp
     var SCREEN_WIDTH: Dp = 0.dp
+}
+
+object ENEMY{
+    var HEALTH by mutableStateOf(1f)
+    var STATUS = Status.HEALTHY
+
+}
 
 
+
+
+fun reset_game_manager() {
+    GameManager.INTERACT_INDEX = 0
+    GameManager.GAME_STATE = GameState.ACTION
 }
 
 
@@ -115,6 +141,11 @@ fun Game() {
 
     val context = LocalContext.current
 
+    // DRAWING SPRITES AND BACKGROUND
+    draw_background(GameManager, context)
+    draw_window(GameManager)
+    draw_sprite(GameManager, context, "ascii.txt")
+
     // Menu Options
 
 
@@ -126,7 +157,19 @@ fun Game() {
 
     var dialogue_visible by remember { mutableStateOf(true) }
 
-    menu(GameManager, GameManager.ACTION, GameManager.INTERACT_INDEX, false)
+    // CHOOSING AN ACTION
+    if(GameManager.GAME_STATE == GameState.ACTION) {
+        menu(GameManager, GameManager.ACTION, GameManager.INTERACT_INDEX, false)
+    }
+
+    // ATTACK OPTION
+    if(GameManager.GAME_STATE == GameState.ATTACK) {
+        menu(GameManager, GameManager.ATTACKS, GameManager.INTERACT_INDEX, false)
+    }
+
+    // ITEM OPTION
+
+    
 
 
 
@@ -136,20 +179,33 @@ fun Game() {
     if(GameManager.GAME_STATE == GameState.DIALOGUE) {
         // reading the text
         var current_dialogue = read_random(context, "enemy.txt")
-        println(current_dialogue)
-
-        // calc how long the text is visible on the screen
-        LaunchedEffect(current_dialogue) {
-            delay(GameManager.DIALOGUE_DELAY * current_dialogue.length + 1000L)
-            dialogue_visible = false
-        }
-
 
         // printing the text character by character
         dialogue(GameManager, current_dialogue, GameManager.DIALOGUE_DELAY)
 
     }
 
+
+    // ENEMY HEALTH
+    // TODO only make this visible during the attack stage and during the animtation
+    Box(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center
+    ) {
+        LinearProgressIndicator(
+            progress = { ENEMY.HEALTH },
+            color = Color.Black,
+            trackColor = Color.White,
+            strokeCap = StrokeCap.Butt,      // square ends instead of rounded
+            gapSize = 0.dp,                  // no gap between filled part and track
+            drawStopIndicator = {},          // no dot at the end of the track
+            modifier = Modifier
+                .padding(top = GameManager.SCREEN_HEIGHT * 0.1f)
+                .width(GameManager.SCREEN_WIDTH * 0.8f)
+                .height(12.dp)
+                .border(2.dp, Color.Black)
+        )
+    }
 
 
 
