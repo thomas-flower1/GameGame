@@ -16,22 +16,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import com.example.project.GameManager
 import com.example.project.ui.theme.pixelOperator
-import java.io.File
 import kotlin.random.Random
 import android.content.Context
-
+import androidx.compose.foundation.background
 
 
 @Composable
-fun dialogue(gameManager: GameManager, text: String, delay_duration: Long){
+fun dialogue(game: GameManager, text: String, delay_duration: Long){
 
     var currentString by remember {mutableStateOf("")}
-    val verticalPadding = gameManager.screenHeight * 0.3f // have it so that the text prints 30% down from the top
+    val verticalPadding = game.SCREEN_HEIGHT * 0.3f // have it so that the text prints 30% down from the top
 
     // This starts a new coroutine that runs in the background
     LaunchedEffect(text) {
@@ -43,17 +40,18 @@ fun dialogue(gameManager: GameManager, text: String, delay_duration: Long){
 
     // Drawing the text to the screen
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = verticalPadding) // this is not included in the border now
+                .background(Color.White)
                 .border(2.dp, Color.Black, RoundedCornerShape(8.dp))
                 .padding(16.dp)
-                .padding(bottom = gameManager.screenHeight * 0.1f)
+                .padding(bottom = game.SCREEN_HEIGHT * 0.1f)
                 .height(25.dp) // makes sure the border does not grow relative to the text growing
-
         ) {
             Text(
                 fontFamily = pixelOperator,
