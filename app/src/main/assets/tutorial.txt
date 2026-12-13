@@ -1,0 +1,21 @@
+Welcome to Game!
+In this game you will try to beat the evil duck quiz master by completing a series of rounds.
+
+
+-------------------------------------------
+
+There are 3 types of games that can appear!
+The first is a game is all about reaction times. Jump before
+the spikes hit you by pressing "A"
+
+The second game is all about your Kotlin knowledge. Find the error
+before the time runs out!
+
+-------------------------------------------
+
+Low on health? Use an item instead of attacking for this turn!
+Be careful though... you only have 4 total items!
+
+See how many rounds you can last!
+
+-------------------------------------------

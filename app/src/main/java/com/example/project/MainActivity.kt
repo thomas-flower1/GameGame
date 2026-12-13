@@ -1,5 +1,6 @@
 package com.example.project
 
+import android.location.GnssAntennaInfo
 import androidx.compose.ui.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -28,14 +29,15 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 
 
 // GLOBAL SCOPE
 enum class GameState {
+    TUTORIAL,
     ACTION,
     DIALOGUE,
     ATTACK,
-    SPELL,
     ITEM,
     RUN,
     TASK
@@ -52,17 +54,28 @@ enum class PlayerState {
 object GameManager {
     // remember variables
     var INTERACT_INDEX by mutableIntStateOf(0)
-    var GAME_STATE by mutableStateOf(GameState.ACTION)
-    var PREV_GAME_STATE by mutableStateOf(GameState.ACTION) // for the back button, shouldnt need a stack
+    var GAME_STATE by mutableStateOf(GameState.TUTORIAL)
+    var PREV_GAME_STATE by mutableStateOf(GameState.TUTORIAL) // for the back button, shouldnt need a stack
     var PLAYER_STATE by mutableStateOf (PlayerState.DEFAULT)
+    var TUTORIAL_INDEX by mutableStateOf(0)
+
+    var SOLUTION_LINE = 0
+    var QUIZ_LENGTH = 1
+
+    // window configurations
+    var WINDOW_WIDTH = 0.dp
+    var WINDOW_HEIGHT = 0.dp
+    var TOP_PADDING = 0.dp
 
 
 
     // static variables
     val DIALOGUE_DELAY = 85L
+    val FONT_SIZE = 24.sp
     // TODO if have time allow the user to select which items they want to use
-    val ACTION: List<String> = listOf("ATTACK", "SPELL", "ITEM", "RUN")
-    val ATTACKS: List<String> = listOf("PEWPEW", "TACKLE", "STUN", "BARK")
+    val ACTIONS =  mutableListOf("ATTACK", "ITEM", "RUN")
+    val ATTACKS = mutableListOf("PEW", "OUTSMART", "HACK", "FWEHOFEWHOEF")
+    val ITEMS = mutableListOf("APPLE", "ENERGY DRINK", "COOKIE MHM")
 
     // These need to initiazed from inside the composable
     var SCREEN_HEIGHT: Dp = 0.dp
@@ -79,19 +92,14 @@ object TaskManager {
 }
 
 object ENEMY{
-    var HEALTH by mutableStateOf(1f)
+    var HEALTH by mutableStateOf(5)
 
 }
 
-
-
-
-fun reset_game_manager() {
-    GameManager.INTERACT_INDEX = 0
-    GameManager.GAME_STATE = GameState.ACTION
+object PLAYER {
+    var HEALTH by mutableStateOf(3)
+    val MAX_HEALTH = 3
 }
-
-
 
 
 
@@ -117,87 +125,47 @@ fun Game() {
     val configuration = LocalConfiguration.current
     GameManager.SCREEN_WIDTH = configuration.screenWidthDp.dp
     GameManager.SCREEN_HEIGHT = configuration.screenHeightDp.dp
+    GameManager.WINDOW_WIDTH = GameManager.SCREEN_WIDTH * 0.99f
+    GameManager.WINDOW_HEIGHT = GameManager.SCREEN_HEIGHT * 0.4f
+    GameManager.TOP_PADDING = GameManager.SCREEN_HEIGHT * 0.075f
+
 
 
     val context = LocalContext.current
 
     // DRAWING SPRITES AND BACKGROUND
-    draw_background(GameManager, context)
+    draw_window(GameManager)
+    Dpad(GameManager)
+
+    if((GameManager.GAME_STATE == GameState.TUTORIAL)) {
+        tutorial(GameManager, context)
+
+    } else {
+
+    draw_health(GameManager, ENEMY.HEALTH, "enemy")
+    draw_health(GameManager, PLAYER.HEALTH, "player")
 
 
-    draw_window(GameManager, GameManager.SCREEN_HEIGHT * 0.075F, GameManager.SCREEN_HEIGHT * 0.4F)
-    draw_sprite(GameManager, context, "ascii.txt")
-
-    if(GameManager.GAME_STATE == GameState.TASK) {
-        jump_game(GameManager, TaskManager)
-    }
 
 
 
     // Menu Options
+    handle_horizontal_menus(GameManager, context)
 
-
-
-
-    Dpad(GameManager)
-
-
-
-    var dialogue_visible by remember { mutableStateOf(true) }
-
-    // CHOOSING AN ACTION
-    if(GameManager.GAME_STATE == GameState.ACTION) {
-        menu(GameManager, GameManager.ACTION, GameManager.INTERACT_INDEX, false)
-    }
-
-    // ATTACK OPTION
-    if(GameManager.GAME_STATE == GameState.ATTACK) {
-        menu(GameManager, GameManager.ATTACKS, GameManager.INTERACT_INDEX, false)
-    }
-
-    // ITEM OPTION
-
-    
-
-
-
-
-
-    // DIALOGUE
-    if(GameManager.GAME_STATE == GameState.DIALOGUE) {
-        // reading the text
-        var current_dialogue = read_random(context, "enemy.txt")
-
-        // printing the text character by character
-        dialogue(GameManager, current_dialogue, GameManager.DIALOGUE_DELAY)
-
-    }
-
-
-    // ENEMY HEALTH
-    // TODO only make this visible during the attack stage and during the animtation
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center
-    ) {
-        LinearProgressIndicator(
-            progress = { ENEMY.HEALTH },
-            color = Color.Black,
-            trackColor = Color.White,
-            strokeCap = StrokeCap.Butt,      // square ends instead of rounded
-            gapSize = 0.dp,                  // no gap between filled part and track
-            drawStopIndicator = {},          // no dot at the end of the track
-            modifier = Modifier
-                .padding(top = GameManager.SCREEN_HEIGHT * 0.1f)
-                .width(GameManager.SCREEN_WIDTH * 0.8f)
-                .height(12.dp)
-                .border(2.dp, Color.Black)
-        )
+    if(GameManager.GAME_STATE == GameState.TASK || GameManager.GAME_STATE == GameState.TUTORIAL) {
+        handle_vertical_menus(GameManager, context)
     }
 
 
 
-}
+
+
+
+
+
+
+
+}}
 
 
 

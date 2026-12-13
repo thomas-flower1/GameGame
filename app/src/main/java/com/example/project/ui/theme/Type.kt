@@ -38,3 +38,7 @@ val Typography = Typography(
 val pixelOperator = FontFamily(
     Font(R.font.pixel_operator, FontWeight.Black)
 )
+
+val vt323 = FontFamily(
+    Font(R.font.vt323_regular)
+)

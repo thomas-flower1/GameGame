@@ -29,69 +29,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntOffset
+import com.example.project.ui.theme.pixelOperator
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
-@Composable
-fun draw_sprite(game: GameManager,context: Context, filename: String) {
-    // Takes the ascii filename and print to a fixed location
-    // Height and so fourth are set int hsi function
 
-    val lines: List<String> = context.assets.open(filename)
-        .bufferedReader()
-        .use { it.readLines() }
-
-    // Drawing the image
-    Box(
-        modifier = Modifier
-            .padding(top=game.SCREEN_HEIGHT * 0.15F)
-            .fillMaxWidth(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            modifier = Modifier
-                .border(1.dp, Color.Black)
-                .padding(4.dp)
-                .background(Color.White),
-            fontFamily = FontFamily.Monospace,
-            fontSize = 3.sp,
-            lineHeight = 3.sp,
-            text = lines.joinToString("\n")
-        )
-    }
-
-}
-
-@Composable
-fun draw_background(game: GameManager, context: Context) {
-    val filename = "gradient.txt"
-    val lines: List<String> = context.assets.open(filename)
-        .bufferedReader()
-        .use { it.readLines() }
-
-    Box(
-        modifier = Modifier
-            .padding(top=game.SCREEN_HEIGHT * 0.15F)
-            .fillMaxWidth(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            fontFamily = FontFamily.Monospace,
-            fontSize = 6.sp,
-            lineHeight = 5.sp,
-            text = lines.joinToString("\n")
-        )
-    }
-
-
-
-
-}
 
 @Composable
 fun jump_game(game: GameManager, task: TaskManager) {
-    draw_window(game, game.SCREEN_HEIGHT * 0.35f, game.SCREEN_HEIGHT * 0.1f)
     draw_arrow(game, task)
     draw_player(game, task)
 
@@ -135,15 +81,7 @@ fun draw_arrow(game: GameManager, task: TaskManager) {
             }
         }
 
-
-
-
-
     }
-
-
-
-
 
 
 @Composable
@@ -184,6 +122,44 @@ fun draw_player(game: GameManager, task: TaskManager) {
 fun collision(game: GameManager, x_coord: Float, width: Int, player_x: Float, player_width: Int): Boolean {
     val overlap = player_x < x_coord + width && x_coord < player_x + player_width
     return overlap && game.PLAYER_STATE == PlayerState.DEFAULT
+}
+
+@Composable
+fun draw_health(game: GameManager, amount: Int, type: String) {
+    val health = "<3".repeat(amount);
+    var vertical_padding = 0.dp
+    var horizontal_padding = 0.dp
+
+    if (type == "enemy") {
+        vertical_padding = game.SCREEN_HEIGHT * 0.08f
+
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                modifier = Modifier
+                    .padding(top = vertical_padding, start = horizontal_padding),
+                text = health,
+                fontFamily = pixelOperator,
+                fontSize = 36.sp
+            )
+    }
+
+    }  else {
+        vertical_padding = game.SCREEN_HEIGHT * 0.28f
+        horizontal_padding = game.SCREEN_WIDTH * 0.05f
+
+        Text(
+            modifier = Modifier
+                .padding(top = vertical_padding, start = horizontal_padding),
+            text = health,
+            fontFamily = pixelOperator,
+            fontSize = 36.sp
+        )
+
+    }
+
 }
 
 
