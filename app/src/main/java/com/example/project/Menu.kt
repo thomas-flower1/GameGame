@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.project.ui.theme.pixelOperator
 
@@ -77,22 +78,25 @@ fun menu(game: GameManager, text: List<String>, index: Int, vertical: Boolean = 
 }
 
 @Composable
-fun draw_window(game: GameManager) {
+fun draw_window(game: GameManager, vertical_padding: Dp, window_height: Dp) {
     // Function that draws the game window border
-    val verticalPadding = game.SCREEN_HEIGHT * 0.075F
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top=verticalPadding),
+            .padding(top=vertical_padding),
         contentAlignment = Alignment.TopCenter
 
     ) {
         Box(
             modifier = Modifier
                 .width(game.SCREEN_WIDTH * 0.99F)
-                .height(game.SCREEN_HEIGHT * 0.4F)
-                .border(2.dp, Color.Black),
+                .height(window_height)
+                .border(1.dp, Color.Black)
+                .background(Color.White)
         )
 
     }
 }
+
+

@@ -198,12 +198,20 @@ fun handler_a(game: GameManager) {
         when(game.INTERACT_INDEX) {
             0 -> ENEMY.HEALTH -= 0.2f
             1 -> ENEMY.HEALTH  -= 0.1f
-            2 -> ENEMY.STATUS = Status.STUN
-            3 -> ENEMY.STATUS = Status.SCARED
         }
 
-        game.GAME_STATE = GameState.DIALOGUE
+        game.GAME_STATE = GameState.TASK
         game.PREV_GAME_STATE = GameState.ATTACK
+    }
+
+    else if(game.GAME_STATE == GameState.TASK) {
+
+        // Activate Jump and make sure no double jump
+        if(!(game.PLAYER_STATE == PlayerState.JUMP)) {
+            game.PLAYER_STATE =PlayerState.JUMP
+        }
+
+//        game.GAME_STATE = GameState.DIALOGUE
     }
 
     else if (game.GAME_STATE == GameState.DIALOGUE) {
