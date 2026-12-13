@@ -28,7 +28,7 @@ import androidx.compose.foundation.background
 fun dialogue(game: GameManager, text: String, delay_duration: Long){
 
     var currentString by remember {mutableStateOf("")}
-    val verticalPadding = game.SCREEN_HEIGHT * 0.3f // have it so that the text prints 30% down from the top
+    val verticalPadding = game.SCREEN_HEIGHT * 0.375f // have it so that the text prints 30% down from the top
 
     // This starts a new coroutine that runs in the background
     LaunchedEffect(text) {
@@ -48,10 +48,10 @@ fun dialogue(game: GameManager, text: String, delay_duration: Long){
                 .fillMaxWidth()
                 .padding(top = verticalPadding) // this is not included in the border now
                 .background(Color.White)
-                .border(2.dp, Color.Black, RoundedCornerShape(8.dp))
-                .padding(16.dp)
-                .padding(bottom = game.SCREEN_HEIGHT * 0.1f)
-                .height(25.dp) // makes sure the border does not grow relative to the text growing
+                .border(2.dp, Color.Black)
+//                .padding(16.dp)
+//                .padding(bottom = game.SCREEN_HEIGHT * 0.1f)
+                .height(game.SCREEN_HEIGHT * 0.1f) // makes sure the border does not grow relative to the text growing
         ) {
             Text(
                 fontFamily = pixelOperator,
