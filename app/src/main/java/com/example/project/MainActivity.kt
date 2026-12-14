@@ -33,34 +33,17 @@ import androidx.compose.ui.unit.sp
 
 
 // GLOBAL SCOPE
-enum class GameState {
-    TUTORIAL,
-    ACTION,
-    DIALOGUE,
-    ATTACK,
-    ITEM,
-    RUN,
-    TASK
-}
-
-enum class PlayerState {
-    DEFAULT,
-    JUMP,
-    FALL
-}
-
 
 
 object GameManager {
     // remember variables
     var INTERACT_INDEX by mutableIntStateOf(0)
     var GAME_STATE by mutableStateOf(GameState.TUTORIAL)
-    var PREV_GAME_STATE by mutableStateOf(GameState.TUTORIAL) // for the back button, shouldnt need a stack
+
     var PLAYER_STATE by mutableStateOf (PlayerState.DEFAULT)
     var TUTORIAL_INDEX by mutableStateOf(0)
 
-    var SOLUTION_LINE = 0
-    var QUIZ_LENGTH = 1
+
 
     // window configurations
     var WINDOW_WIDTH = 0.dp
@@ -91,15 +74,8 @@ object TaskManager {
 
 }
 
-object ENEMY{
-    var HEALTH by mutableStateOf(5)
 
-}
 
-object PLAYER {
-    var HEALTH by mutableStateOf(3)
-    val MAX_HEALTH = 3
-}
 
 
 
@@ -130,20 +106,26 @@ fun Game() {
     GameManager.TOP_PADDING = GameManager.SCREEN_HEIGHT * 0.075f
 
 
-
     val context = LocalContext.current
+
+
+    // CREATING GAME OBJECTS
+    val quiz = remember { Quiz(context) }
+    val entity = remember { Entity() }
 
     // DRAWING SPRITES AND BACKGROUND
     draw_window(GameManager)
-    Dpad(GameManager)
+    Dpad(GameManager, quiz, entity)
+
+
 
     if((GameManager.GAME_STATE == GameState.TUTORIAL)) {
-        tutorial(GameManager, context)
+        Tutorial(GameManager, context)
 
     } else {
 
-    draw_health(GameManager, ENEMY.HEALTH, "enemy")
-    draw_health(GameManager, PLAYER.HEALTH, "player")
+    draw_health(GameManager, entity.ENEMY_HEALTH, "enemy")
+    draw_health(GameManager, entity.PLAYER_HEALTH, "player")
 
 
 
@@ -153,7 +135,7 @@ fun Game() {
     handle_horizontal_menus(GameManager, context)
 
     if(GameManager.GAME_STATE == GameState.TASK || GameManager.GAME_STATE == GameState.TUTORIAL) {
-        handle_vertical_menus(GameManager, context)
+        Handle_Vertical_Menus(GameManager, quiz)
     }
 
 

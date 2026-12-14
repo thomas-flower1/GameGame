@@ -34,7 +34,6 @@ import com.example.project.ui.theme.vt323
 fun dialogue(game: GameManager, text: String, delay_duration: Long){
 
     var currentString by remember {mutableStateOf("")}
-    val verticalPadding = game.SCREEN_HEIGHT * 0.375f // have it so that the text prints 30% down from the top
 
     // This starts a new coroutine that runs in the background
     LaunchedEffect(text) {
@@ -67,20 +66,28 @@ fun read_random(context: Context, filename: String) : String {
 
 }
 @Composable
-fun tutorial(game: GameManager, context: Context) {
-    val lines: List<String> = context.assets.open("tutorial.txt")
-        .bufferedReader()
-        .use { it.readLines() }
+fun Tutorial(game: GameManager, context: Context) {
 
-    val ranges = mutableListOf<Int>()
-    for((i, line) in lines.withIndex()) {
-        if (line.startsWith("-")) {
-            ranges.add(i)
-        }
+    // Prevents from being read each time we press A
+    val lines = remember {
+        context.assets.open("tutorial.txt")
+            .bufferedReader()
+            .use { it.readLines() }
+    }
 
+    // Same here
+    val ranges = remember(lines) {
+        lines.indices.filter { lines[it].startsWith("-") }
+    }
+
+    // will throw an error it index out of range
+    check(game.TUTORIAL_INDEX < ranges.size) {
+        "TUTORIAL_INDEX ${game.TUTORIAL_INDEX} is out of range"
     }
 
     val start = if(game.TUTORIAL_INDEX == 0) 0 else ranges[game.TUTORIAL_INDEX - 1] + 1
+    val end = ranges[game.TUTORIAL_INDEX]
+
 
     Box(
         modifier = Modifier
@@ -96,7 +103,7 @@ fun tutorial(game: GameManager, context: Context) {
             Text(
                 modifier = Modifier
                     .padding(10.dp),
-                text = lines.subList(start, ranges[game.TUTORIAL_INDEX]).joinToString("\n"),
+                text = lines.subList(start, end).joinToString("\n"),
                 fontFamily = vt323,
                 fontSize = 20.sp,
                 textAlign = TextAlign.Center
@@ -112,6 +119,5 @@ fun tutorial(game: GameManager, context: Context) {
             )
         }
     }
-
 
 }
