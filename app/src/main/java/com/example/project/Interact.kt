@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun Dpad(game: GameManager){
+fun Dpad(game: GameManager, quiz: Quiz, entity: Entity){
 
     // Defining the full screen
     Box(
@@ -56,7 +56,7 @@ fun Dpad(game: GameManager){
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(0.dp),
                         onClick = {
-                                handle_up(game)
+                                handle_up(game, quiz)
 
                         }
                     ) {
@@ -78,7 +78,7 @@ fun Dpad(game: GameManager){
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(0.dp),
                         onClick = {
-                            handle_left(game)
+                            handle_left(game, quiz)
 
                         }
                     ) {
@@ -96,7 +96,7 @@ fun Dpad(game: GameManager){
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(0.dp),
                         onClick = {
-                            handle_right(game)
+                            handle_right(game, quiz)
 
                         }
                     ) {
@@ -127,7 +127,7 @@ fun Dpad(game: GameManager){
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(0.dp),
                         onClick = {
-                            handle_down(game)
+                            handle_down(game, quiz)
 
                         }
                     ) {
@@ -151,7 +151,7 @@ fun Dpad(game: GameManager){
             ) {
                 Button(
                     onClick = {
-                        handler_a(game)
+                        handler_a(game, quiz, entity)
                     },
                     modifier = Modifier
                         .size(48.dp),
@@ -168,7 +168,7 @@ fun Dpad(game: GameManager){
 }
 
 
-fun handle_left(game: GameManager) {
+fun handle_left(game: GameManager, quiz: Quiz) {
     // need to make a difference between these two now
     if(game.GAME_STATE == GameState.ACTION){
         game.INTERACT_INDEX = if (game.INTERACT_INDEX == 0) game.ACTIONS.size - 1 else game.INTERACT_INDEX - 1
@@ -179,7 +179,7 @@ fun handle_left(game: GameManager) {
 
 }
 
-fun handle_right(game: GameManager){
+fun handle_right(game: GameManager, quiz: Quiz){
     if(game.GAME_STATE == GameState.ACTION) {
         game.INTERACT_INDEX = if (game.INTERACT_INDEX == game.ACTIONS.size - 1) 0 else game.INTERACT_INDEX + 1
     } else if(game.GAME_STATE == GameState.ATTACK || game.GAME_STATE == GameState.ITEM) {
@@ -187,62 +187,52 @@ fun handle_right(game: GameManager){
     }
 }
 
-fun handle_up(game: GameManager) {
+fun handle_up(game: GameManager, quiz: Quiz) {
     if(game.GAME_STATE == GameState.ACTION) {
         game.INTERACT_INDEX = if (game.INTERACT_INDEX == 0) 2 else 0 // ugly hardcoded hmm
     } else if (game.GAME_STATE == GameState.ATTACK || game.GAME_STATE == GameState.ITEM) {
         game.INTERACT_INDEX = if (game.INTERACT_INDEX == 0 || game.INTERACT_INDEX == 1) game.INTERACT_INDEX + 2 else game.INTERACT_INDEX - 2
 
     } else if (game.GAME_STATE == GameState.TASK) {
-        game.INTERACT_INDEX = if (game.INTERACT_INDEX == 0) game.QUIZ_LENGTH - 1 else game.INTERACT_INDEX - 1
+        quiz.decrease_index()
     }
 
 }
 
-fun handle_down(game: GameManager) {
+fun handle_down(game: GameManager, quiz: Quiz) {
     if(game.GAME_STATE == GameState.ACTION) {
         game.INTERACT_INDEX = if (game.INTERACT_INDEX == 0) 2 else 0
     } else if (game.GAME_STATE == GameState.ATTACK || game.GAME_STATE == GameState.ITEM) {
         game.INTERACT_INDEX = if (game.INTERACT_INDEX == 0 || game.INTERACT_INDEX == 1) game.INTERACT_INDEX + 2 else game.INTERACT_INDEX - 2
     } else if (game.GAME_STATE == GameState.TASK) {
-        game.INTERACT_INDEX =
-            if (game.INTERACT_INDEX == game.QUIZ_LENGTH - 1) 0 else game.INTERACT_INDEX + 1
+        quiz.incease_index()
     }
 }
 
 
 
-fun handler_a(game: GameManager) {
+fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
     if(game.GAME_STATE == GameState.ACTION) {
         when(game.INTERACT_INDEX) {
             0 -> game.GAME_STATE = GameState.ATTACK
             1 -> game.GAME_STATE = GameState.ITEM
             2 -> game.GAME_STATE = GameState.RUN
         }
-        game.PREV_GAME_STATE = GameState.ACTION
+
         game.INTERACT_INDEX = 0
     }
 
      else if(game.GAME_STATE == GameState.ATTACK) {
-        when(game.INTERACT_INDEX) {
-            0 -> ENEMY.HEALTH -= 1
-            1 -> ENEMY.HEALTH  -= 1
-            2 -> ENEMY.HEALTH  -= 1
-            3 -> ENEMY.HEALTH  -= 1
-        }
+         entity.ENEMY_HEALTH --
+
 
         game.GAME_STATE = GameState.DIALOGUE
-        game.PREV_GAME_STATE = GameState.ATTACK
         game.INTERACT_INDEX = 0
     }
 
     else if (game.GAME_STATE == GameState.ITEM) {
-        when(game.INTERACT_INDEX) {
-            0 -> if (PLAYER.HEALTH < PLAYER.MAX_HEALTH) PLAYER.HEALTH += 1
-            1 -> if (PLAYER.HEALTH < PLAYER.MAX_HEALTH) PLAYER.HEALTH += 1
-            2 -> if (PLAYER.HEALTH < PLAYER.MAX_HEALTH) PLAYER.HEALTH += 1
-            3 -> if (PLAYER.HEALTH < PLAYER.MAX_HEALTH) PLAYER.HEALTH += 1
-        }
+        entity.increase_player()
+
 
         game.GAME_STATE = GameState.DIALOGUE
         game.INTERACT_INDEX = 0
@@ -253,12 +243,11 @@ fun handler_a(game: GameManager) {
     }
 
     else if (game.GAME_STATE == GameState.TASK) {
-
-        // need to check the solution
-        // will move away from this as we add more types of quizzes
-        if(game.INTERACT_INDEX != game.SOLUTION_LINE - 1) {
-            PLAYER.HEALTH -= 1
+        if(!quiz.check_solution()) {
+            entity.decrease_player()
         }
+        quiz.reset_index()
+
 
         game.GAME_STATE = GameState.ACTION
 

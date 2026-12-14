@@ -147,10 +147,8 @@ fun draw_window(game: GameManager) {
 }
 
 @Composable
-fun handle_vertical_menus(game: GameManager, context: Context) {
+fun Handle_Vertical_Menus(game: GameManager, quiz: Quiz) {
     val vertical_padding = game.SCREEN_HEIGHT * 0.08f
-
-
     Box(
         modifier = Modifier
             .padding(top = vertical_padding)
@@ -174,9 +172,11 @@ fun handle_vertical_menus(game: GameManager, context: Context) {
 
 
                 ) {
+                    // DRAWING THE SCREENS
                     if(game.GAME_STATE == GameState.TASK) {
-                        // need some logic to choose what task we want to do
-                        quiz(game, game.INTERACT_INDEX, context)
+                        quiz.Draw()
+
+
                     }
 
                     }

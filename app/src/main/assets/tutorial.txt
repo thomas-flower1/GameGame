@@ -1,7 +1,6 @@
 Welcome to Game!
 In this game you will try to beat the evil duck quiz master by completing a series of rounds.
 
-
 -------------------------------------------
 
 There are 3 types of games that can appear!
