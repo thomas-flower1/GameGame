@@ -23,11 +23,16 @@ import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
 import com.example.project.ui.theme.pixelOperator
 import kotlinx.coroutines.delay
@@ -161,6 +166,47 @@ fun draw_health(game: GameManager, amount: Int, type: String) {
     }
 
 }
+
+@Composable
+fun Title_Screen(game: GameManager) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Image(
+                painter = painterResource(R.drawable.title),
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(top = game.TOP_PADDING)
+                    .size(
+                        width = game.WINDOW_WIDTH,
+                        height = game.WINDOW_HEIGHT
+                    ),
+                contentScale = ContentScale.FillBounds
+            )
+        }
+    }
+
+@Composable
+fun Duck(game: GameManager){
+    Image(
+        painter = painterResource(R.drawable.duck),
+        contentDescription = null,
+        modifier = Modifier
+            .padding(top = game.SCREEN_HEIGHT * 0.15f, start = game.WINDOW_WIDTH * 0.65f)
+            .size(
+                width = 100.dp,
+                height = 100.dp
+            ),
+        contentScale = ContentScale.FillBounds
+    )
+}
+
+
+
+
+
+
 
 
 

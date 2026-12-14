@@ -31,10 +31,16 @@ import com.example.project.ui.theme.vt323
 
 
 @Composable
-fun Dialogue(game: GameManager, context: Context, filename: String){
+fun Dialogue(game: GameManager, context: Context, filename: String, entity: Entity){
     val text = remember {read_random(context, filename)}
-
     var currentString by remember {mutableStateOf("")}
+
+    draw_health(game, entity.ENEMY_HEALTH, "enemy")
+    draw_health(game, entity.PLAYER_HEALTH, "player")
+    Duck(game)
+
+
+
 
     // This starts a new coroutine that runs in the background
     LaunchedEffect(text) {
