@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,59 +27,56 @@ import androidx.compose.ui.unit.sp
 import com.example.project.ui.theme.pixelOperator
 
 
-@Composable
-fun handle_horizontal_menus(game: GameManager, context: Context) {
 
-    // first draw the outline box for everything
-    val verticalPadding = game.SCREEN_HEIGHT * 0.32f
+
+@Composable
+fun Bordered_Box(game: GameManager, content: @Composable BoxScope.() -> Unit) {
+    val shape = CutCornerShape(4.dp)
 
     Box(
         modifier = Modifier
-            .padding(top = verticalPadding)
+            .width(game.SCREEN_WIDTH * 0.95f)
+            .height(game.SCREEN_HEIGHT * 0.15f)
+            .border(1.dp, Color.Black, shape)
+            .padding(2.dp)
+    ) {
+        Box(
+
+            modifier = Modifier
+                .fillMaxSize()
+                .border(2.dp, Color.Black, shape)
+                .padding(2.dp),
+            content = content
+        )
+    }
+}
+
+@Composable
+fun Action(game: GameManager, entity: Entity) {
+    draw_health(game, entity.ENEMY_HEALTH, "enemy")
+    draw_health(game, entity.PLAYER_HEALTH, "player")
+
+    Box(
+        modifier = Modifier
+            .padding(top = game.SCREEN_HEIGHT * 0.32f)
             .background(Color.White)
             .fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .border(1.dp, Color.Black, CutCornerShape(4.dp))
-                .width(game.SCREEN_WIDTH * 0.95f)
-                .height((game.SCREEN_HEIGHT * 0.15f))
-                .padding(2.dp)
-        ) {
-            Box (
-                modifier = Modifier
-                    .border(2.dp, Color.Black, CutCornerShape(4.dp))
-                    .width(game.SCREEN_WIDTH * 0.95f)
-                    .height((game.SCREEN_HEIGHT * 0.3f))
-                    .padding(2.dp),
+        Bordered_Box(game) {
 
 
-            ) {
-                if (game.GAME_STATE == GameState.ACTION) {
-                   write_action(game, game.ACTIONS, game.INTERACT_INDEX)
-
-                } else if (game.GAME_STATE == GameState.ATTACK) {
-                    write_action(game, game.ATTACKS, game.INTERACT_INDEX)
-                } else if (game.GAME_STATE == GameState.ITEM) {
-                    write_action(game, game.ITEMS, game.INTERACT_INDEX)
-                } else if (game.GAME_STATE == GameState.DIALOGUE){
-                    val current_dialogue = read_random(context, "enemy.txt")
-                    dialogue(game, current_dialogue, GameManager.DIALOGUE_DELAY)
-                }
-
-            }
+            // TODO LOGIC FOR THE DIFFERENT ACTIONS
+            draw_action(game, game.ACTIONS, game.INDEX)
         }
     }
-
-
-
 }
 
 
 
+
 @Composable
-fun write_action(game: GameManager, text: MutableList<String>, index: Int) {
+fun draw_action(game: GameManager, text: MutableList<String>, index: Int) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -124,27 +122,7 @@ fun write_action(game: GameManager, text: MutableList<String>, index: Int) {
 
 
 
-@Composable
-fun draw_window(game: GameManager) {
-    // Function that draws the game window border
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = game.TOP_PADDING),
-        contentAlignment = Alignment.TopCenter
-
-    ) {
-        Box(
-            modifier = Modifier
-                .width(game.SCREEN_WIDTH * 0.99F)
-                .height(game.WINDOW_HEIGHT)
-                .border(1.dp, Color.Black)
-                .background(Color.White)
-        )
-
-    }
-}
 
 @Composable
 fun Handle_Vertical_Menus(game: GameManager, quiz: Quiz) {

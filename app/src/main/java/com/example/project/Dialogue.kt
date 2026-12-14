@@ -81,12 +81,12 @@ fun Tutorial(game: GameManager, context: Context) {
     }
 
     // will throw an error it index out of range
-    check(game.TUTORIAL_INDEX < ranges.size) {
-        "TUTORIAL_INDEX ${game.TUTORIAL_INDEX} is out of range"
+    check(game.INDEX < ranges.size) {
+        "TUTORIAL_INDEX ${game.INDEX} is out of range"
     }
 
-    val start = if(game.TUTORIAL_INDEX == 0) 0 else ranges[game.TUTORIAL_INDEX - 1] + 1
-    val end = ranges[game.TUTORIAL_INDEX]
+    val start = if(game.INDEX == 0) 0 else ranges[game.INDEX - 1] + 1
+    val end = ranges[game.INDEX]
 
 
     Box(
