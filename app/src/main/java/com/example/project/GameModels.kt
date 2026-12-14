@@ -41,11 +41,11 @@ class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp){
     val DIALOGUE_DELAY = 85L
     val FONT_SIZE = 24.sp
     val ACTIONS =  mutableListOf("ATTACK", "ITEM", "RUN")
-    val ATTACKS = mutableListOf("PEW", "OUTSMART", "HACK", "FWEHOFEWHOEF")
+    val ATTACKS = mutableListOf("PEW", "PEW", "PEW", "PEW")
     val ITEMS = mutableListOf("APPLE", "ENERGY DRINK", "COOKIE MHM")
 
     val ORDER = mutableListOf(GameState.TITLE_SCREEN, GameState.TUTORIAL, GameState.DIALOGUE,
-        GameState.ACTION, GameState.TASK)
+        GameState.ACTION, GameState.DIALOGUE, GameState.TASK)
     var ORDER_INDEX = 0
     var previous = GameState.TITLE_SCREEN
 
@@ -159,8 +159,23 @@ class Quiz(val context: Context) {
     }
 
     @Composable
-    fun Question(game: GameManager) {
+    fun Question(game: GameManager, entity: Entity) {
         new_quiz()
+        draw_health(game, entity.ENEMY_HEALTH, "enemy")
+        draw_health(game, entity.PLAYER_HEALTH, "player")
+        Duck(game)
+
+        Box(
+            modifier = Modifier
+                .padding(top = game.SCREEN_HEIGHT * 0.32f)
+                .background(Color.White)
+                .fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            Bordered_Box(game) {
+            }
+        }
+
         Box(
             modifier = Modifier
                 .padding(top = game.TOP_PADDING)
