@@ -32,38 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 
 
-// GLOBAL SCOPE
 
-
-object GameManager {
-    // remember variables
-    var INTERACT_INDEX by mutableIntStateOf(0)
-    var GAME_STATE by mutableStateOf(GameState.TUTORIAL)
-
-    var PLAYER_STATE by mutableStateOf (PlayerState.DEFAULT)
-    var TUTORIAL_INDEX by mutableStateOf(0)
-
-
-
-    // window configurations
-    var WINDOW_WIDTH = 0.dp
-    var WINDOW_HEIGHT = 0.dp
-    var TOP_PADDING = 0.dp
-
-
-
-    // static variables
-    val DIALOGUE_DELAY = 85L
-    val FONT_SIZE = 24.sp
-    // TODO if have time allow the user to select which items they want to use
-    val ACTIONS =  mutableListOf("ATTACK", "ITEM", "RUN")
-    val ATTACKS = mutableListOf("PEW", "OUTSMART", "HACK", "FWEHOFEWHOEF")
-    val ITEMS = mutableListOf("APPLE", "ENERGY DRINK", "COOKIE MHM")
-
-    // These need to initiazed from inside the composable
-    var SCREEN_HEIGHT: Dp = 0.dp
-    var SCREEN_WIDTH: Dp = 0.dp
-}
 
 object TaskManager {
     val ARROW_X_COORDS = List(5) { Animatable(300f) }
@@ -73,10 +42,6 @@ object TaskManager {
     var COUNT = 0;
 
 }
-
-
-
-
 
 
 class MainActivity : ComponentActivity() {
@@ -99,57 +64,31 @@ fun Game() {
 
     // INIT
     val configuration = LocalConfiguration.current
-    GameManager.SCREEN_WIDTH = configuration.screenWidthDp.dp
-    GameManager.SCREEN_HEIGHT = configuration.screenHeightDp.dp
-    GameManager.WINDOW_WIDTH = GameManager.SCREEN_WIDTH * 0.99f
-    GameManager.WINDOW_HEIGHT = GameManager.SCREEN_HEIGHT * 0.4f
-    GameManager.TOP_PADDING = GameManager.SCREEN_HEIGHT * 0.075f
-
-
     val context = LocalContext.current
 
 
     // CREATING GAME OBJECTS
+    val game = remember { GameManager(configuration.screenWidthDp.dp, configuration.screenHeightDp.dp) }
     val quiz = remember { Quiz(context) }
     val entity = remember { Entity() }
 
     // DRAWING SPRITES AND BACKGROUND
-    draw_window(GameManager)
-    Dpad(GameManager, quiz, entity)
+    game.draw_window()
+    Dpad(game, quiz, entity)
 
-
-
-    if((GameManager.GAME_STATE == GameState.TUTORIAL)) {
-        Tutorial(GameManager, context)
-
-    } else {
-
-    draw_health(GameManager, entity.ENEMY_HEALTH, "enemy")
-    draw_health(GameManager, entity.PLAYER_HEALTH, "player")
-
-
-
-
-
-    // Menu Options
-    handle_horizontal_menus(GameManager, context)
-
-    if(GameManager.GAME_STATE == GameState.TASK || GameManager.GAME_STATE == GameState.TUTORIAL) {
-        Handle_Vertical_Menus(GameManager, quiz)
+    when(game.GAME_STATE) {
+        GameState.TITLE_SCREEN -> game.draw_window() // TODO replace this
+        GameState.TUTORIAL -> Tutorial(game, context)
+        GameState.ACTION -> Action(game, entity)
+        GameState.DIALOGUE -> Dialogue(game, context, "enemy.txt")
+        GameState.TASK -> quiz.Question(game)
+        else -> return
     }
 
 
 
 
-
-
-
-
-
-
-}}
-
-
+}
 
 
 

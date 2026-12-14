@@ -31,7 +31,8 @@ import com.example.project.ui.theme.vt323
 
 
 @Composable
-fun dialogue(game: GameManager, text: String, delay_duration: Long){
+fun Dialogue(game: GameManager, context: Context, filename: String){
+    val text = remember {read_random(context, filename)}
 
     var currentString by remember {mutableStateOf("")}
 
@@ -39,10 +40,19 @@ fun dialogue(game: GameManager, text: String, delay_duration: Long){
     LaunchedEffect(text) {
         for((index, char) in text.withIndex()) {
             currentString = currentString + char
-            delay(delay_duration)
+            delay(game.DIALOGUE_DELAY)
         }
     }
 
+    // Drawing the outline box
+    Box(
+        modifier = Modifier
+            .padding(top = game.SCREEN_HEIGHT * 0.32f)
+            .background(Color.White)
+            .fillMaxWidth(),
+        contentAlignment = Alignment.Center
+    ) {
+        Bordered_Box(game) {
             Text(
                 modifier = Modifier
                     .padding(10.dp),
@@ -51,6 +61,8 @@ fun dialogue(game: GameManager, text: String, delay_duration: Long){
                 text=currentString
             )
         }
+    }
+}
 
 
 fun read_random(context: Context, filename: String) : String {
@@ -81,12 +93,12 @@ fun Tutorial(game: GameManager, context: Context) {
     }
 
     // will throw an error it index out of range
-    check(game.TUTORIAL_INDEX < ranges.size) {
-        "TUTORIAL_INDEX ${game.TUTORIAL_INDEX} is out of range"
+    check(game.INDEX < ranges.size) {
+        "TUTORIAL_INDEX ${game.INDEX} is out of range"
     }
 
-    val start = if(game.TUTORIAL_INDEX == 0) 0 else ranges[game.TUTORIAL_INDEX - 1] + 1
-    val end = ranges[game.TUTORIAL_INDEX]
+    val start = if(game.INDEX == 0) 0 else ranges[game.INDEX - 1] + 1
+    val end = ranges[game.INDEX]
 
 
     Box(

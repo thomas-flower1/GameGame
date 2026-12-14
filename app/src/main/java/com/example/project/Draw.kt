@@ -37,14 +37,14 @@ import kotlin.random.Random
 
 
 @Composable
-fun jump_game(game: GameManager, task: TaskManager) {
+fun jump_game(game: GameManager, task: TaskManager, entity: Entity) {
     draw_arrow(game, task)
-    draw_player(game, task)
+    draw_player(game, task, entity)
 
     // need to add another condition to check if all the arrows were dodged
 
     for (i in 0 until task.ARROW_X_COORDS.size){
-        if(collision(game, task.ARROW_X_COORDS[i].value, task.ARROW_WIDTH, task.PLAYER_X_COORD, task.PLAYER_WIDTH)) {
+        if(collision(entity, task.ARROW_X_COORDS[i].value, task.ARROW_WIDTH, task.PLAYER_X_COORD, task.PLAYER_WIDTH)) {
             game.GAME_STATE = GameState.DIALOGUE
         }
     }
@@ -85,7 +85,7 @@ fun draw_arrow(game: GameManager, task: TaskManager) {
 
 
 @Composable
-fun draw_player(game: GameManager, task: TaskManager) {
+fun draw_player(game: GameManager, task: TaskManager, entity: Entity) {
     val JUMP_HEIGHT = -120f
     val PLAYER_Y_COORD = remember { Animatable(0f) }
 
@@ -101,27 +101,27 @@ fun draw_player(game: GameManager, task: TaskManager) {
     )
 
     // Increasing the y coord of the textbox
-    if(game.PLAYER_STATE == PlayerState.JUMP) {
+    if(entity.PLAYER_STATE == PlayerState.JUMP) {
         LaunchedEffect(Unit) {
             PLAYER_Y_COORD.animateTo(JUMP_HEIGHT, animationSpec = tween(500, easing = LinearOutSlowInEasing))
 
             // RUNS AFTER THE ANIMATION
-            game.PLAYER_STATE = PlayerState.FALL
+            entity.PLAYER_STATE = PlayerState.FALL
         }
     }
 
-    else if (game.PLAYER_STATE == PlayerState.FALL) {
+    else if (entity.PLAYER_STATE == PlayerState.FALL) {
         LaunchedEffect(Unit) {
             PLAYER_Y_COORD.animateTo(0f, animationSpec = tween(500, easing = FastOutLinearInEasing))
-            game.PLAYER_STATE = PlayerState.DEFAULT
+            entity.PLAYER_STATE = PlayerState.DEFAULT
         }
 
     }
 }
 
-fun collision(game: GameManager, x_coord: Float, width: Int, player_x: Float, player_width: Int): Boolean {
+fun collision(entity: Entity, x_coord: Float, width: Int, player_x: Float, player_width: Int): Boolean {
     val overlap = player_x < x_coord + width && x_coord < player_x + player_width
-    return overlap && game.PLAYER_STATE == PlayerState.DEFAULT
+    return overlap && entity.PLAYER_STATE == PlayerState.DEFAULT
 }
 
 @Composable

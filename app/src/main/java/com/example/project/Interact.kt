@@ -56,7 +56,7 @@ fun Dpad(game: GameManager, quiz: Quiz, entity: Entity){
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(0.dp),
                         onClick = {
-                                handle_up(game, quiz)
+                                handle_up(game, quiz, entity)
 
                         }
                     ) {
@@ -78,7 +78,7 @@ fun Dpad(game: GameManager, quiz: Quiz, entity: Entity){
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(0.dp),
                         onClick = {
-                            handle_left(game, quiz)
+                            handle_left(game, quiz, entity)
 
                         }
                     ) {
@@ -96,7 +96,7 @@ fun Dpad(game: GameManager, quiz: Quiz, entity: Entity){
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(0.dp),
                         onClick = {
-                            handle_right(game, quiz)
+                            handle_right(game, quiz, entity)
 
                         }
                     ) {
@@ -127,7 +127,7 @@ fun Dpad(game: GameManager, quiz: Quiz, entity: Entity){
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(0.dp),
                         onClick = {
-                            handle_down(game, quiz)
+                            handle_down(game, quiz, entity)
 
                         }
                     ) {
@@ -168,30 +168,30 @@ fun Dpad(game: GameManager, quiz: Quiz, entity: Entity){
 }
 
 
-fun handle_left(game: GameManager, quiz: Quiz) {
+fun handle_left(game: GameManager, quiz: Quiz, entity: Entity) {
     // need to make a difference between these two now
     if(game.GAME_STATE == GameState.ACTION){
-        game.INTERACT_INDEX = if (game.INTERACT_INDEX == 0) game.ACTIONS.size - 1 else game.INTERACT_INDEX - 1
-    } else if (game.GAME_STATE == GameState.ATTACK|| game.GAME_STATE == GameState.ITEM) {
-        game.INTERACT_INDEX = if (game.INTERACT_INDEX == 0) game.ATTACKS.size - 1 else game.INTERACT_INDEX - 1
+        game.INDEX = if (game.INDEX == 0) game.ACTIONS.size - 1 else game.INDEX - 1
+    } else if (entity.PLAYER_STATE == PlayerState.ATTACK|| entity.PLAYER_STATE == PlayerState.ITEM) {
+        game.INDEX = if (game.INDEX == 0) game.ATTACKS.size - 1 else game.INDEX - 1
 
     }
 
 }
 
-fun handle_right(game: GameManager, quiz: Quiz){
+fun handle_right(game: GameManager, quiz: Quiz, entity: Entity){
     if(game.GAME_STATE == GameState.ACTION) {
-        game.INTERACT_INDEX = if (game.INTERACT_INDEX == game.ACTIONS.size - 1) 0 else game.INTERACT_INDEX + 1
-    } else if(game.GAME_STATE == GameState.ATTACK || game.GAME_STATE == GameState.ITEM) {
-        game.INTERACT_INDEX = if (game.INTERACT_INDEX == game.ATTACKS.size - 1) 0 else game.INTERACT_INDEX + 1
+        game.INDEX = if (game.INDEX == game.ACTIONS.size - 1) 0 else game.INDEX + 1
+    } else if(entity.PLAYER_STATE == PlayerState.ATTACK || entity.PLAYER_STATE == PlayerState.ITEM) {
+        game.INDEX = if (game.INDEX == game.ATTACKS.size - 1) 0 else game.INDEX + 1
     }
 }
 
-fun handle_up(game: GameManager, quiz: Quiz) {
+fun handle_up(game: GameManager, quiz: Quiz, entity: Entity) {
     if(game.GAME_STATE == GameState.ACTION) {
-        game.INTERACT_INDEX = if (game.INTERACT_INDEX == 0) 2 else 0 // ugly hardcoded hmm
-    } else if (game.GAME_STATE == GameState.ATTACK || game.GAME_STATE == GameState.ITEM) {
-        game.INTERACT_INDEX = if (game.INTERACT_INDEX == 0 || game.INTERACT_INDEX == 1) game.INTERACT_INDEX + 2 else game.INTERACT_INDEX - 2
+        game.INDEX = if (game.INDEX == 0) 2 else 0 // ugly hardcoded hmm
+    } else if (entity.PLAYER_STATE == PlayerState.ATTACK || entity.PLAYER_STATE == PlayerState.ITEM) {
+        game.INDEX = if (game.INDEX == 0 || game.INDEX == 1) game.INDEX + 2 else game.INDEX - 2
 
     } else if (game.GAME_STATE == GameState.TASK) {
         quiz.decrease_index()
@@ -199,11 +199,11 @@ fun handle_up(game: GameManager, quiz: Quiz) {
 
 }
 
-fun handle_down(game: GameManager, quiz: Quiz) {
+fun handle_down(game: GameManager, quiz: Quiz, entity: Entity) {
     if(game.GAME_STATE == GameState.ACTION) {
-        game.INTERACT_INDEX = if (game.INTERACT_INDEX == 0) 2 else 0
-    } else if (game.GAME_STATE == GameState.ATTACK || game.GAME_STATE == GameState.ITEM) {
-        game.INTERACT_INDEX = if (game.INTERACT_INDEX == 0 || game.INTERACT_INDEX == 1) game.INTERACT_INDEX + 2 else game.INTERACT_INDEX - 2
+        game.INDEX = if (game.INDEX == 0) 2 else 0
+    } else if (entity.PLAYER_STATE == PlayerState.ATTACK || entity.PLAYER_STATE == PlayerState.ITEM) {
+        game.INDEX = if (game.INDEX == 0 || game.INDEX == 1) game.INDEX + 2 else game.INDEX - 2
     } else if (game.GAME_STATE == GameState.TASK) {
         quiz.incease_index()
     }
@@ -212,63 +212,61 @@ fun handle_down(game: GameManager, quiz: Quiz) {
 
 
 fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
-    if(game.GAME_STATE == GameState.ACTION) {
-        when(game.INTERACT_INDEX) {
-            0 -> game.GAME_STATE = GameState.ATTACK
-            1 -> game.GAME_STATE = GameState.ITEM
-            2 -> game.GAME_STATE = GameState.RUN
-        }
-
-        game.INTERACT_INDEX = 0
-    }
-
-     else if(game.GAME_STATE == GameState.ATTACK) {
-         entity.ENEMY_HEALTH --
-
-
-        game.GAME_STATE = GameState.DIALOGUE
-        game.INTERACT_INDEX = 0
-    }
-
-    else if (game.GAME_STATE == GameState.ITEM) {
-        entity.increase_player()
-
-
-        game.GAME_STATE = GameState.DIALOGUE
-        game.INTERACT_INDEX = 0
-    }
-
-    else if (game.GAME_STATE == GameState.DIALOGUE) {
-        game.GAME_STATE = GameState.TASK
-    }
-
-    else if (game.GAME_STATE == GameState.TASK) {
-        if(!quiz.check_solution()) {
-            entity.decrease_player()
-        }
-        quiz.reset_index()
-
-
-        game.GAME_STATE = GameState.ACTION
+    if (game.GAME_STATE == GameState.TITLE_SCREEN) {
+        game.next()
+        game.reset_index()
 
     }
 
     else if (game.GAME_STATE == GameState.TUTORIAL) {
-        if(game.TUTORIAL_INDEX < 2) game.TUTORIAL_INDEX ++ else game.GAME_STATE = GameState.ACTION
+        val TUTORIAL_SCREENS = 3
+
+        if (game.INDEX < TUTORIAL_SCREENS - 1) {
+            game.INDEX++
+        } else {
+            game.next()
+            game.reset_index()
+        }
+    }
+    else if (game.GAME_STATE == GameState.DIALOGUE) {
+        game.next()
+        game.reset_index()
+    }
+    else if (entity.PLAYER_STATE == PlayerState.ATTACK) {
+        entity.ENEMY_HEALTH -= 1
+        game.next()
+        game.reset_index()
+        entity.PLAYER_STATE = PlayerState.DEFAULT
+    }
+    else if (entity.PLAYER_STATE == PlayerState.ITEM) {
+        entity.PLAYER_HEALTH += 1
+        game.next()
+        game.reset_index()
+        entity.PLAYER_STATE = PlayerState.DEFAULT
+    }
+    else if (entity.PLAYER_STATE == PlayerState.RUN) {
+        // need to render a comfirmation
+        game.GAME_STATE = GameState.TITLE_SCREEN
+        game.reset_index()
     }
 
-//    else if(game.GAME_STATE == GameState.TASK) {
+    else if (game.GAME_STATE == GameState.ACTION) {
+        when(game.INDEX) {
+            0 -> entity.PLAYER_STATE = PlayerState.ATTACK
+            1 -> entity.PLAYER_STATE = PlayerState.ITEM
+            2 -> entity.PLAYER_STATE = PlayerState.RUN
+        }
+    }
+
+    else if (game.GAME_STATE == GameState.TASK) {
+        if (!quiz.check_solution()) {
+            entity.PLAYER_HEALTH -= 1
+        }
+
+        game.next()
+    }
+
+
 //
-//        // Activate Jump and make sure no double jump
-//        if(!(game.PLAYER_STATE == PlayerState.JUMP)) {
-//            game.PLAYER_STATE =PlayerState.JUMP
-//        }
-//
-////        game.GAME_STATE = GameState.DIALOGUE
-//    }
-//
-//    else if (game.GAME_STATE == GameState.DIALOGUE) {
-//        game.GAME_STATE = GameState.ACTION
-   // }
 
 }
