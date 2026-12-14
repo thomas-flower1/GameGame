@@ -232,11 +232,39 @@ fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
         game.next()
         game.reset_index()
     }
-
-    else if (game.GAME_STATE == GameState.ACTION) {
-        // TODO check the player state
+    else if (entity.PLAYER_STATE == PlayerState.ATTACK) {
+        entity.ENEMY_HEALTH -= 1
+        game.next()
+        game.reset_index()
+        entity.PLAYER_STATE = PlayerState.DEFAULT
+    }
+    else if (entity.PLAYER_STATE == PlayerState.ITEM) {
+        entity.PLAYER_HEALTH += 1
+        game.next()
+        game.reset_index()
+        entity.PLAYER_STATE = PlayerState.DEFAULT
+    }
+    else if (entity.PLAYER_STATE == PlayerState.RUN) {
+        // need to render a comfirmation
+        game.GAME_STATE = GameState.TITLE_SCREEN
+        game.reset_index()
     }
 
+    else if (game.GAME_STATE == GameState.ACTION) {
+        when(game.INDEX) {
+            0 -> entity.PLAYER_STATE = PlayerState.ATTACK
+            1 -> entity.PLAYER_STATE = PlayerState.ITEM
+            2 -> entity.PLAYER_STATE = PlayerState.RUN
+        }
+    }
+
+    else if (game.GAME_STATE == GameState.TASK) {
+        if (!quiz.check_solution()) {
+            entity.PLAYER_HEALTH -= 1
+        }
+
+        game.next()
+    }
 
 
 //

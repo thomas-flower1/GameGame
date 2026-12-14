@@ -64,10 +64,6 @@ fun Game() {
 
     // INIT
     val configuration = LocalConfiguration.current
-
-
-
-
     val context = LocalContext.current
 
 
@@ -84,15 +80,15 @@ fun Game() {
         GameState.TITLE_SCREEN -> game.draw_window() // TODO replace this
         GameState.TUTORIAL -> Tutorial(game, context)
         GameState.ACTION -> Action(game, entity)
-        GameState.DIALOGUE -> game.draw_window() // TODO replace this
+        GameState.DIALOGUE -> Dialogue(game, context, "enemy.txt")
+        GameState.TASK -> quiz.Question(game)
         else -> return
     }
 
 
 
+
 }
-
-
 
 
 

@@ -31,7 +31,8 @@ import com.example.project.ui.theme.vt323
 
 
 @Composable
-fun dialogue(game: GameManager, text: String, delay_duration: Long){
+fun Dialogue(game: GameManager, context: Context, filename: String){
+    val text = remember {read_random(context, filename)}
 
     var currentString by remember {mutableStateOf("")}
 
@@ -39,10 +40,19 @@ fun dialogue(game: GameManager, text: String, delay_duration: Long){
     LaunchedEffect(text) {
         for((index, char) in text.withIndex()) {
             currentString = currentString + char
-            delay(delay_duration)
+            delay(game.DIALOGUE_DELAY)
         }
     }
 
+    // Drawing the outline box
+    Box(
+        modifier = Modifier
+            .padding(top = game.SCREEN_HEIGHT * 0.32f)
+            .background(Color.White)
+            .fillMaxWidth(),
+        contentAlignment = Alignment.Center
+    ) {
+        Bordered_Box(game) {
             Text(
                 modifier = Modifier
                     .padding(10.dp),
@@ -51,6 +61,8 @@ fun dialogue(game: GameManager, text: String, delay_duration: Long){
                 text=currentString
             )
         }
+    }
+}
 
 
 fun read_random(context: Context, filename: String) : String {

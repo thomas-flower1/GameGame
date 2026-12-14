@@ -64,10 +64,16 @@ fun Action(game: GameManager, entity: Entity) {
         contentAlignment = Alignment.Center
     ) {
         Bordered_Box(game) {
+            if(entity.PLAYER_STATE == PlayerState.ATTACK) {
+                draw_action(game, game.ATTACKS, game.INDEX)
+
+            } else if(entity.PLAYER_STATE == PlayerState.ITEM) {
+                draw_action(game, game.ITEMS, game.INDEX)
 
 
-            // TODO LOGIC FOR THE DIFFERENT ACTIONS
-            draw_action(game, game.ACTIONS, game.INDEX)
+            } else {
+                draw_action(game, game.ACTIONS, game.INDEX)
+            }
         }
     }
 }
@@ -123,44 +129,5 @@ fun draw_action(game: GameManager, text: MutableList<String>, index: Int) {
 
 
 
-
-@Composable
-fun Handle_Vertical_Menus(game: GameManager, quiz: Quiz) {
-    val vertical_padding = game.SCREEN_HEIGHT * 0.08f
-    Box(
-        modifier = Modifier
-            .padding(top = vertical_padding)
-            .fillMaxWidth(),
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .border(1.dp, Color.Black, CutCornerShape(4.dp))
-                .background(Color.White)
-                .width(game.SCREEN_WIDTH * 0.65f)
-                .height((game.SCREEN_HEIGHT * 0.35f))
-                .padding(2.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .border(2.dp, Color.Black, CutCornerShape(4.dp))
-                    .width(game.SCREEN_WIDTH * 0.7f)
-                    .height((game.SCREEN_HEIGHT * 0.35f))
-                    .padding(2.dp),
-
-
-                ) {
-                    // DRAWING THE SCREENS
-                    if(game.GAME_STATE == GameState.TASK) {
-                        quiz.Draw()
-
-
-                    }
-
-                    }
-
-            }
-        }
-    }
 
 

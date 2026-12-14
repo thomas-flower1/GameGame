@@ -5,9 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,7 +27,7 @@ import kotlin.random.Random
 import kotlin.random.nextInt
 
 enum class GameState { TITLE_SCREEN, TUTORIAL, ACTION, DIALOGUE, TASK}
-enum class PlayerState { DEFAULT, JUMP, FALL , ATTACK, ITEM, RUN}
+enum class PlayerState { DEFAULT, JUMP, FALL , ATTACK, ITEM, RUN, CORRECT, INCORRECT}
 
 class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp){
     var INDEX by mutableIntStateOf(0)
@@ -57,6 +59,11 @@ class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp){
 
     fun next(){
         ORDER_INDEX ++
+
+        if(ORDER_INDEX == ORDER.size) {
+            ORDER_INDEX = 2 // go back to dialogue
+        }
+
         GAME_STATE = ORDER[ORDER_INDEX]
     }
 
@@ -151,7 +158,42 @@ class Quiz(val context: Context) {
 
     }
 
-}
+    @Composable
+    fun Question(game: GameManager) {
+        new_quiz()
+        Box(
+            modifier = Modifier
+                .padding(top = game.TOP_PADDING)
+                .fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .border(1.dp, Color.Black, CutCornerShape(4.dp))
+                    .background(Color.White)
+                    .width(game.SCREEN_WIDTH * 0.65f)
+                    .height((game.SCREEN_HEIGHT * 0.35f))
+                    .padding(2.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .border(2.dp, Color.Black, CutCornerShape(4.dp))
+                        .width(game.SCREEN_WIDTH * 0.7f)
+                        .height((game.SCREEN_HEIGHT * 0.35f))
+                        .padding(2.dp),
+
+
+                    ) {
+                        Draw()
+
+                    }
+
+                }
+
+            }
+        }
+    }
+
 
 class Entity () {
     val PLAYER_MAX_HEALTH = 3
