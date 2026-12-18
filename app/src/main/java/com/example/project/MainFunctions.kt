@@ -3,8 +3,10 @@ package com.example.project
 import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -131,6 +133,34 @@ fun Dialogue(game: GameManager, context: Context, filename: String, entity: Enti
     }
 }
 
+@Composable
+fun Action(game: GameManager, entity: Entity) {
+
+    // helper functions
+    Duck(game)
+    Health(game, entity)
+
+    Box(
+        modifier = Modifier
+            .padding(top = game.SCREEN_HEIGHT * 0.32f)
+            .background(Color.White)
+            .fillMaxWidth(),
+        contentAlignment = Alignment.Center
+    ) {
+        Bordered_Box(game) {
+            if(entity.PLAYER_STATE == PlayerState.ATTACK) {
+                Draw_Action(game, game.ATTACKS, game.INDEX)
+
+            } else if(entity.PLAYER_STATE == PlayerState.ITEM) {
+                Draw_Action(game, game.ITEMS, game.INDEX)
+
+
+            } else {
+                Draw_Action(game, game.ACTIONS, game.INDEX)
+            }
+        }
+    }
+}
 
 @Composable
 fun Correct_Incorrect_Dialogue(game: GameManager, entity: Entity) {
@@ -160,32 +190,63 @@ fun Correct_Incorrect_Dialogue(game: GameManager, entity: Entity) {
 
 }
 
-
 @Composable
-fun Action(game: GameManager, entity: Entity) {
-
-    // helper functions
-    Duck(game)
-    Health(game, entity)
+fun Game_Over(game: GameManager, entity: Entity) {
+    // Attack = 1 point
+    // Enemy defeated = 20 points
 
     Box(
         modifier = Modifier
-            .padding(top = game.SCREEN_HEIGHT * 0.32f)
-            .background(Color.White)
+            .padding(top=game.TOP_PADDING )
             .fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
-        Bordered_Box(game) {
-            if(entity.PLAYER_STATE == PlayerState.ATTACK) {
-                Draw_Action(game, game.ATTACKS, game.INDEX)
+        Column(  horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("GAME OVER", fontFamily = vt323, fontSize = game.FONT_SIZE * 2)
 
-            } else if(entity.PLAYER_STATE == PlayerState.ITEM) {
-                Draw_Action(game, game.ITEMS, game.INDEX)
-
-
-            } else {
-                Draw_Action(game, game.ACTIONS, game.INDEX)
+        Row() {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(20.dp)
+            ) {
+                Text(
+                    "ATTACKS x${entity.ATTACK_COUNT}",
+                    fontFamily = vt323,
+                    fontSize = game.FONT_SIZE
+                )
+                Text(
+                    "ENEMIES DEFEATED x${entity.ENEMIES_DEFEATED}",
+                    fontFamily = vt323,
+                    fontSize = game.FONT_SIZE
+                )
+                Text("TOTAL", fontFamily = vt323, fontSize = game.FONT_SIZE)
+                Text("HIGH SCORE", fontFamily = vt323, fontSize = game.FONT_SIZE)
             }
+
+            // Column 2: values
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+                modifier = Modifier.padding(20.dp)
+            ) {
+                Text("${entity.ATTACK_COUNT * 1}pts", fontFamily = vt323, fontSize = game.FONT_SIZE)
+                Text(
+                    "${entity.ENEMIES_DEFEATED * 20}pts",
+                    fontFamily = vt323,
+                    fontSize = game.FONT_SIZE
+                )
+                Text(
+                    "${entity.ATTACK_COUNT * 1 + entity.ENEMIES_DEFEATED * 20}pts",
+                    fontFamily = vt323,
+                    fontSize = game.FONT_SIZE
+                )
+                Text("0pts", fontFamily = vt323, fontSize = game.FONT_SIZE) // your saved high score
+            }
+
+        }
         }
     }
+
 }

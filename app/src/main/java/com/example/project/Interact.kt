@@ -212,6 +212,7 @@ fun handle_down(game: GameManager, quiz: Quiz, entity: Entity) {
 
 
 fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
+
     if (game.GAME_STATE == GameState.TITLE_SCREEN) {
         game.next()
         game.reset_index()
@@ -233,13 +234,16 @@ fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
         game.reset_index()
     }
     else if (entity.PLAYER_STATE == PlayerState.ATTACK) {
-        entity.ENEMY_HEALTH -= 0.1f
+        // TODO increment the attack count
+        entity.decrease_enemy()
         game.next()
         game.reset_index()
         entity.PLAYER_STATE = PlayerState.DEFAULT
     }
     else if (entity.PLAYER_STATE == PlayerState.ITEM) {
-        entity.PLAYER_HEALTH += 0.1f
+        // TODO make it so that we use an item
+
+        entity.increase_player()
         game.next()
         game.reset_index()
         entity.PLAYER_STATE = PlayerState.DEFAULT
@@ -260,7 +264,7 @@ fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
 
     else if (game.GAME_STATE == GameState.TASK) {
         if (!quiz.check_solution()) {
-            entity.PLAYER_HEALTH -= 0.2f
+            entity.decrease_player()
             entity.PLAYER_STATE = PlayerState.INCORRECT
         } else {
             entity.PLAYER_STATE = PlayerState.CORRECT
@@ -270,8 +274,21 @@ fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
     }
 
     else if (game.GAME_STATE == GameState.CORRECT_INCORRECT) {
-        game.next()
+        // TODO check if the player is defeated
+      if(entity.is_defeated()) {
+          game.GAME_STATE = GameState.GAME_OVER
+
+      } else {
+          game.next()
+
+      }
         entity.PLAYER_STATE = PlayerState.DEFAULT
+    }
+
+    else if (game.GAME_STATE == GameState.GAME_OVER) {
+        game.GAME_STATE = GameState.TITLE_SCREEN
+
+        // TODO reset all the variables
     }
 
 

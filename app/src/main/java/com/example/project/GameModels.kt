@@ -26,8 +26,9 @@ import com.example.project.ui.theme.pixelOperator
 import kotlin.random.Random
 import kotlin.random.nextInt
 
-enum class GameState { TITLE_SCREEN, TUTORIAL, ACTION, DIALOGUE, TASK, CORRECT_INCORRECT}
-enum class PlayerState { DEFAULT, JUMP, FALL , ATTACK, ITEM, RUN, CORRECT, INCORRECT}
+enum class GameState { TITLE_SCREEN, TUTORIAL, ACTION, DIALOGUE, TASK, CORRECT_INCORRECT, GAME_OVER}
+enum class PlayerState { DEFAULT, ATTACK, ITEM, RUN, CORRECT, INCORRECT}
+enum class EnemyState {ALIVE, DEFEATED }
 
 class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp){
     var INDEX by mutableIntStateOf(0)
@@ -212,9 +213,12 @@ class Entity () {
     var ENEMY_HEALTH by mutableStateOf(1f)
     var PLAYER_HEALTH by mutableStateOf(1f)
     var PLAYER_STATE by mutableStateOf (PlayerState.DEFAULT)
+    var ENEMY_STATE by mutableStateOf(EnemyState.ALIVE)
+    var ENEMIES_DEFEATED by mutableStateOf( 0)
+    var ATTACK_COUNT by mutableStateOf( 0)
 
     fun decrease_enemy() {
-        ENEMY_HEALTH -= 1
+        ENEMY_HEALTH -= 0.1f
     }
 
     fun reset_enemy() {
@@ -222,11 +226,15 @@ class Entity () {
     }
 
     fun decrease_player() {
-        PLAYER_HEALTH -= 1
+        PLAYER_HEALTH -= 0.2f
     }
 
     fun increase_player(){
-        PLAYER_HEALTH += 1
+        PLAYER_HEALTH += 0.1f
+    }
+
+    fun is_defeated() : Boolean{
+        return  PLAYER_HEALTH <= 0f
     }
 
 
