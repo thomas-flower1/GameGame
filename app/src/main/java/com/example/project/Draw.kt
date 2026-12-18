@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
@@ -24,12 +23,21 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
@@ -37,6 +45,9 @@ import androidx.compose.ui.unit.IntOffset
 import com.example.project.ui.theme.pixelOperator
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.Dp
+import com.example.project.ui.theme.vt323
 import kotlin.random.Random
 
 
@@ -70,7 +81,7 @@ fun draw_arrow(game: GameManager, task: TaskManager) {
             modifier = Modifier
                 .padding(top = game.SCREEN_HEIGHT * 0.4f)
                 .offset { IntOffset(task.ARROW_X_COORDS[i].value.toInt(), 0) }
-                .onSizeChanged{task.ARROW_WIDTH = it.width},
+                .onSizeChanged { task.ARROW_WIDTH = it.width },
             text="^")
     }
 
@@ -98,7 +109,7 @@ fun draw_player(game: GameManager, task: TaskManager, entity: Entity) {
     Text(
         modifier = Modifier
             .padding(top = game.SCREEN_HEIGHT * 0.4f)
-            .onSizeChanged {task.PLAYER_WIDTH =  it.width}
+            .onSizeChanged { task.PLAYER_WIDTH = it.width }
             .offset { IntOffset(task.PLAYER_X_COORD.toInt(), PLAYER_Y_COORD.value.toInt()) },
 
         text = "<3"
@@ -129,43 +140,6 @@ fun collision(entity: Entity, x_coord: Float, width: Int, player_x: Float, playe
     return overlap && entity.PLAYER_STATE == PlayerState.DEFAULT
 }
 
-@Composable
-fun draw_health(game: GameManager, amount: Int, type: String) {
-    val health = "<3".repeat(amount);
-    var vertical_padding = 0.dp
-    var horizontal_padding = 0.dp
-
-    if (type == "enemy") {
-        vertical_padding = game.SCREEN_HEIGHT * 0.08f
-
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                modifier = Modifier
-                    .padding(top = vertical_padding, start = horizontal_padding),
-                text = health,
-                fontFamily = pixelOperator,
-                fontSize = 36.sp
-            )
-    }
-
-    }  else {
-        vertical_padding = game.SCREEN_HEIGHT * 0.28f
-        horizontal_padding = game.SCREEN_WIDTH * 0.05f
-
-        Text(
-            modifier = Modifier
-                .padding(top = vertical_padding, start = horizontal_padding),
-            text = health,
-            fontFamily = pixelOperator,
-            fontSize = 36.sp
-        )
-
-    }
-
-}
 
 @Composable
 fun Title_Screen(game: GameManager) {
@@ -193,14 +167,79 @@ fun Duck(game: GameManager){
         painter = painterResource(R.drawable.duck),
         contentDescription = null,
         modifier = Modifier
-            .padding(top = game.SCREEN_HEIGHT * 0.15f, start = game.WINDOW_WIDTH * 0.65f)
+            .offset(game.WINDOW_WIDTH * 0.6f, game.WINDOW_HEIGHT * 0.2f)
+//            .border(2.dp, Color.Black)
             .size(
-                width = 100.dp,
-                height = 100.dp
+                width = 130.dp,
+                height = 130.dp
             ),
         contentScale = ContentScale.FillBounds
     )
 }
+
+@Composable
+fun Health(game: GameManager, entity: Entity) {
+    Draw_Health(game,"DUCK", game.WINDOW_WIDTH * 0.05f, game.TOP_PADDING, entity.ENEMY_HEALTH)
+    Draw_Health(game,"PLAYER", game.WINDOW_WIDTH * 0.6f, game.TOP_PADDING * 3f, entity.PLAYER_HEALTH)
+}
+
+
+@Composable
+fun Draw_Health(game: GameManager, text: String, padding_x: Dp, padding_y: Dp, progress: Float) {
+    Box(
+        modifier = Modifier
+            .width(game.WINDOW_WIDTH * 0.35f)
+            .offset(x = padding_x, y = padding_y)
+            .drawBehind {
+                val stroke = 2.dp.toPx()
+
+                // Left border
+                drawLine(Color.Black, Offset(0f, size.height / 2), Offset(0f, size.height), stroke)
+
+                // Bottom border
+                drawLine(
+                    Color.Black,
+                    Offset(0f, size.height),
+                    Offset(size.width, size.height),
+                    stroke
+                )
+
+            }
+            .padding(12.dp)
+
+
+    ) {
+
+            Column() {
+
+                Row() {
+                    Text(text = text, fontFamily = vt323, fontSize = game.FONT_SIZE)
+                }
+
+                // bottom row
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(text = "HP: ", fontFamily = vt323, fontSize = game.FONT_SIZE)
+
+                    LinearProgressIndicator(
+                        drawStopIndicator = {},
+                        progress = { progress },
+                        color = Color.Black,
+                        modifier = Modifier.border(1.dp, Color.Black),
+                        trackColor = Color.White
+                    )
+                }
+
+            }
+
+
+        }
+    }
+
+
+
+
+
+
 
 
 

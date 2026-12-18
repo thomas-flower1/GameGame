@@ -35,9 +35,9 @@ fun Dialogue(game: GameManager, context: Context, filename: String, entity: Enti
     val text = remember {read_random(context, filename)}
     var currentString by remember {mutableStateOf("")}
 
-    draw_health(game, entity.ENEMY_HEALTH, "enemy")
-    draw_health(game, entity.PLAYER_HEALTH, "player")
+    // Helper functions
     Duck(game)
+    Health(game, entity)
 
 
 
