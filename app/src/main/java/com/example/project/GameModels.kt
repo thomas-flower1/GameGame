@@ -26,7 +26,7 @@ import com.example.project.ui.theme.pixelOperator
 import kotlin.random.Random
 import kotlin.random.nextInt
 
-enum class GameState { TITLE_SCREEN, TUTORIAL, ACTION, DIALOGUE, TASK}
+enum class GameState { TITLE_SCREEN, TUTORIAL, ACTION, DIALOGUE, TASK, CORRECT_INCORRECT}
 enum class PlayerState { DEFAULT, JUMP, FALL , ATTACK, ITEM, RUN, CORRECT, INCORRECT}
 
 class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp){
@@ -45,7 +45,7 @@ class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp){
     val ITEMS = mutableListOf("APPLE", "ENERGY DRINK", "COOKIE MHM")
 
     val ORDER = mutableListOf(GameState.TITLE_SCREEN, GameState.TUTORIAL, GameState.DIALOGUE,
-        GameState.ACTION, GameState.DIALOGUE, GameState.TASK)
+        GameState.ACTION, GameState.DIALOGUE, GameState.TASK, GameState.CORRECT_INCORRECT)
     var ORDER_INDEX = 0
     var previous = GameState.TITLE_SCREEN
 
@@ -61,7 +61,7 @@ class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp){
         ORDER_INDEX ++
 
         if(ORDER_INDEX == ORDER.size) {
-            ORDER_INDEX = 2 // go back to dialogue
+            ORDER_INDEX = 3 // go back to dialogue
         }
 
         GAME_STATE = ORDER[ORDER_INDEX]

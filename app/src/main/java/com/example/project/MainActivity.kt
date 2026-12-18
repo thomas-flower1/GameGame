@@ -65,6 +65,7 @@ fun Game() {
         GameState.ACTION -> Action(game, entity)
         GameState.DIALOGUE -> Dialogue(game, context, "duck.txt", entity)
         GameState.TASK -> quiz.Question(game, entity)
+        GameState.CORRECT_INCORRECT -> Correct_Incorrect_Dialogue(game, entity)
         else -> return
     }
 

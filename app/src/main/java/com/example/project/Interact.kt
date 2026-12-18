@@ -261,9 +261,17 @@ fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
     else if (game.GAME_STATE == GameState.TASK) {
         if (!quiz.check_solution()) {
             entity.PLAYER_HEALTH -= 0.2f
+            entity.PLAYER_STATE = PlayerState.INCORRECT
+        } else {
+            entity.PLAYER_STATE = PlayerState.CORRECT
         }
 
         game.next()
+    }
+
+    else if (game.GAME_STATE == GameState.CORRECT_INCORRECT) {
+        game.next()
+        entity.PLAYER_STATE = PlayerState.DEFAULT
     }
 
 
