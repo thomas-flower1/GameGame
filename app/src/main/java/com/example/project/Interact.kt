@@ -233,13 +233,13 @@ fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
         game.reset_index()
     }
     else if (entity.PLAYER_STATE == PlayerState.ATTACK) {
-        entity.ENEMY_HEALTH -= 1
+        entity.ENEMY_HEALTH -= 0.1f
         game.next()
         game.reset_index()
         entity.PLAYER_STATE = PlayerState.DEFAULT
     }
     else if (entity.PLAYER_STATE == PlayerState.ITEM) {
-        entity.PLAYER_HEALTH += 1
+        entity.PLAYER_HEALTH += 0.1f
         game.next()
         game.reset_index()
         entity.PLAYER_STATE = PlayerState.DEFAULT
@@ -260,13 +260,11 @@ fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
 
     else if (game.GAME_STATE == GameState.TASK) {
         if (!quiz.check_solution()) {
-            entity.PLAYER_HEALTH -= 1
+            entity.PLAYER_HEALTH -= 0.2f
         }
 
         game.next()
     }
 
-
-//
 
 }

@@ -53,9 +53,10 @@ fun Bordered_Box(game: GameManager, content: @Composable BoxScope.() -> Unit) {
 
 @Composable
 fun Action(game: GameManager, entity: Entity) {
-    draw_health(game, entity.ENEMY_HEALTH, "enemy")
-    draw_health(game, entity.PLAYER_HEALTH, "player")
+
+    // helper functions
     Duck(game)
+    Health(game, entity)
 
     Box(
         modifier = Modifier

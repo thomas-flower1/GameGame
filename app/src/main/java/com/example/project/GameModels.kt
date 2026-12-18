@@ -161,8 +161,6 @@ class Quiz(val context: Context) {
     @Composable
     fun Question(game: GameManager, entity: Entity) {
         new_quiz()
-        draw_health(game, entity.ENEMY_HEALTH, "enemy")
-        draw_health(game, entity.PLAYER_HEALTH, "player")
         Duck(game)
 
         Box(
@@ -211,10 +209,8 @@ class Quiz(val context: Context) {
 
 
 class Entity () {
-    val PLAYER_MAX_HEALTH = 3
-    val ENEMY_MAX_HEALTH = 5
-    var ENEMY_HEALTH by mutableStateOf(ENEMY_MAX_HEALTH)
-    var PLAYER_HEALTH by mutableStateOf(PLAYER_MAX_HEALTH)
+    var ENEMY_HEALTH by mutableStateOf(1f)
+    var PLAYER_HEALTH by mutableStateOf(1f)
     var PLAYER_STATE by mutableStateOf (PlayerState.DEFAULT)
 
     fun decrease_enemy() {
@@ -222,7 +218,7 @@ class Entity () {
     }
 
     fun reset_enemy() {
-        ENEMY_HEALTH = ENEMY_MAX_HEALTH
+        ENEMY_HEALTH = 1f
     }
 
     fun decrease_player() {
