@@ -45,9 +45,6 @@ class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp){
     val ATTACKS = mutableListOf("PEW", "PEW", "PEW", "PEW")
     val ITEMS = mutableListOf("APPLE", "ENERGY DRINK", "COOKIE MHM")
 
-    val ORDER = mutableListOf(GameState.TITLE_SCREEN, GameState.TUTORIAL, GameState.DIALOGUE,
-        GameState.ACTION, GameState.DIALOGUE, GameState.TASK, GameState.CORRECT_INCORRECT)
-    var ORDER_INDEX = 0
     var previous = GameState.TITLE_SCREEN
 
 
@@ -58,15 +55,6 @@ class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp){
 
     }
 
-    fun next(){
-        ORDER_INDEX ++
-
-        if(ORDER_INDEX == ORDER.size) {
-            ORDER_INDEX = 3 // go back to dialogue
-        }
-
-        GAME_STATE = ORDER[ORDER_INDEX]
-    }
 
     fun reset_index() {
         INDEX = 0
@@ -211,31 +199,69 @@ class Quiz(val context: Context) {
 
 class Entity () {
     var ENEMY_HEALTH by mutableStateOf(1f)
+        private set
     var PLAYER_HEALTH by mutableStateOf(1f)
-    var PLAYER_STATE by mutableStateOf (PlayerState.DEFAULT)
+        private set
+    var PLAYER_STATE by mutableStateOf(PlayerState.DEFAULT)
     var ENEMY_STATE by mutableStateOf(EnemyState.ALIVE)
-    var ENEMIES_DEFEATED by mutableStateOf( 0)
-    var ATTACK_COUNT by mutableStateOf( 0)
+        private set
+    var ENEMIES_DEFEATED by mutableStateOf(0)
+        private set
+    var ATTACK_COUNT by mutableStateOf(0)
+        private set
 
+
+    // ENEMY FUNCTIONS
     fun decrease_enemy() {
         ENEMY_HEALTH -= 0.1f
+    }
+
+
+    fun enemey_is_defeated() : Boolean {
+        if (ENEMY_HEALTH <= 0 ) {
+            ENEMIES_DEFEATED ++
+            ENEMY_HEALTH = 1F
+            return true
+        }
+        return false
+
     }
 
     fun reset_enemy() {
         ENEMY_HEALTH = 1f
     }
 
-    fun decrease_player() {
-        PLAYER_HEALTH -= 0.2f
-    }
-
+    // PLAYER FUNCTIONS
     fun increase_player(){
         PLAYER_HEALTH += 0.1f
     }
 
-    fun is_defeated() : Boolean{
-        return  PLAYER_HEALTH <= 0f
+    fun decrease_player() {
+        PLAYER_HEALTH -= 0.2f
     }
+
+    fun reset_player() {
+        PLAYER_HEALTH = 1f
+        reset_player_state()
+
+        // since this happens in game over too
+        ATTACK_COUNT = 0
+        ENEMIES_DEFEATED = 0
+    }
+
+    fun reset_player_state() {
+        PLAYER_STATE = PlayerState.DEFAULT
+    }
+
+    fun player_is_defeated() : Boolean {
+        return PLAYER_HEALTH <= 0f
+    }
+
+    fun attacked() {
+        ATTACK_COUNT ++
+    }
+
+
 
 
 }

@@ -168,7 +168,7 @@ fun Correct_Incorrect_Dialogue(game: GameManager, entity: Entity) {
     Duck(game)
     Health(game, entity)
 
-    var current_string = Type_Text(text, game.DIALOGUE_DELAY)
+    val current_string = Type_Text(text, game.DIALOGUE_DELAY)
 
     Box(
         modifier = Modifier
