@@ -109,7 +109,7 @@ class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp) {
 }
 
 class Quiz(val context: Context) {
-    val COUNT = 2 // number of available files
+    val COUNT = 10 // number of available files
     var SOLUTION = 0
     var QUIZ_LENGTH = 0
     var QUESTION by mutableStateOf(listOf<String>())
