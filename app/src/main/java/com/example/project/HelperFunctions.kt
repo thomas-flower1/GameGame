@@ -54,7 +54,7 @@ import kotlin.random.Random
 
 // UI DRAWING
 @Composable
-fun Duck(game: GameManager){
+fun Duck(game: GameManager) {
     Image(
         painter = painterResource(R.drawable.duck),
         contentDescription = null,
@@ -71,11 +71,15 @@ fun Duck(game: GameManager){
 
 @Composable
 fun Health(game: GameManager, entity: Entity) {
-    Draw_Health(game,"DUCK", game.WINDOW_WIDTH * 0.05f, game.TOP_PADDING, entity.ENEMY_HEALTH)
-    Draw_Health(game,"PLAYER", game.WINDOW_WIDTH * 0.6f, game.TOP_PADDING * 3f, entity.PLAYER_HEALTH)
+    Draw_Health(game, "DUCK", game.WINDOW_WIDTH * 0.05f, game.TOP_PADDING, entity.ENEMY_HEALTH)
+    Draw_Health(
+        game,
+        "PLAYER",
+        game.WINDOW_WIDTH * 0.6f,
+        game.TOP_PADDING * 3f,
+        entity.PLAYER_HEALTH
+    )
 }
-
-
 
 
 @Composable
@@ -128,7 +132,6 @@ fun Draw_Health(game: GameManager, text: String, padding_x: Dp, padding_y: Dp, p
 
     }
 }
-
 
 
 // HELPER FUNCTIONS
@@ -215,9 +218,7 @@ fun Type_Text(text: String, delayMs: Long): String {
 }
 
 
-
-
-fun read_random(context: Context, filename: String) : String {
+fun read_random(context: Context, filename: String): String {
     // Function that takes in a file, reads a random line and returns it
     // This is to randomly select enemy in kotlin
 
@@ -229,16 +230,6 @@ fun read_random(context: Context, filename: String) : String {
     return lines[random_index]
 
 }
-
-
-
-
-
-
-
-
-
-
 
 
 
