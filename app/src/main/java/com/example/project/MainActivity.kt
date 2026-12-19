@@ -41,17 +41,18 @@ fun Game() {
 
 
     // CREATING GAME OBJECTS
-    val game = remember { GameManager(configuration.screenWidthDp.dp, configuration.screenHeightDp.dp) }
+    val game =
+        remember { GameManager(configuration.screenWidthDp.dp, configuration.screenHeightDp.dp) }
     val quiz = remember { Quiz(context) }
     val entity = remember { Entity() }
 
 
-
     // DRAWING SPRITES AND BACKGROUND
+    game.draw_background()
     game.draw_window()
     Dpad(game, quiz, entity)
 
-    when(game.GAME_STATE) {
+    when (game.GAME_STATE) {
         GameState.TITLE_SCREEN -> Title_Screen(game)
         GameState.TUTORIAL -> Tutorial(game, context)
         GameState.ACTION -> Action(game, entity)
@@ -66,7 +67,6 @@ fun Game() {
 
 
 }
-
 
 
 @Preview(showBackground = true)

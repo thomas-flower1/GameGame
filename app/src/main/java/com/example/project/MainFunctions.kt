@@ -76,37 +76,33 @@ fun Tutorial(game: GameManager, context: Context) {
             .padding(top = game.TOP_PADDING)
             .width(game.WINDOW_WIDTH)
             .height(game.WINDOW_HEIGHT),
+    ) {
+        Text(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(10.dp),
+            text = lines.subList(start, end).joinToString("\n"),
+            fontFamily = vt323,
+            fontSize = 20.sp,
+            textAlign = TextAlign.Center
+        )
 
-        ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                modifier = Modifier
-                    .padding(10.dp),
-                text = lines.subList(start, end).joinToString("\n"),
-                fontFamily = vt323,
-                fontSize = 20.sp,
-                textAlign = TextAlign.Center
-
-            )
-            Text(
-                modifier = Modifier
-                    .padding(10.dp),
-                text = "PRESS A TO CONTINUE",
-                fontFamily = vt323,
-                fontSize = 20.sp,
-                textAlign = TextAlign.Center
-            )
-        }
+        Text(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(10.dp),
+            text = "PRESS A TO CONTINUE",
+            fontFamily = vt323,
+            fontSize = 20.sp,
+            textAlign = TextAlign.Center
+        )
     }
 
 }
 
 @Composable
-fun Dialogue(game: GameManager, context: Context, filename: String, entity: Entity){
-    val text = remember {read_random(context, filename)}
+fun Dialogue(game: GameManager, context: Context, filename: String, entity: Entity) {
+    val text = remember { read_random(context, filename) }
     val current_string = Type_Text(text, game.DIALOGUE_DELAY)
 
     // Helper functions
@@ -127,7 +123,7 @@ fun Dialogue(game: GameManager, context: Context, filename: String, entity: Enti
                     .padding(10.dp),
                 fontFamily = pixelOperator,
                 fontSize = game.FONT_SIZE,
-                text=current_string
+                text = current_string
             )
         }
     }
@@ -148,10 +144,10 @@ fun Action(game: GameManager, entity: Entity) {
         contentAlignment = Alignment.Center
     ) {
         Bordered_Box(game) {
-            if(entity.PLAYER_STATE == PlayerState.ATTACK) {
+            if (entity.PLAYER_STATE == PlayerState.ATTACK) {
                 Draw_Action(game, game.ATTACKS, game.INDEX)
 
-            } else if(entity.PLAYER_STATE == PlayerState.ITEM) {
+            } else if (entity.PLAYER_STATE == PlayerState.ITEM) {
                 // need to create the list of strings to display
                 val item_strings = mutableListOf<String>()
 
@@ -166,9 +162,8 @@ fun Action(game: GameManager, entity: Entity) {
             } else if (entity.PLAYER_STATE == PlayerState.RUN) {
                 Draw_Action(game, mutableListOf("Yes", "No"), game.INDEX)
 
-            }
-            else {
-                    Draw_Action(game, game.ACTIONS, game.INDEX)
+            } else {
+                Draw_Action(game, game.ACTIONS, game.INDEX)
             }
         }
     }
@@ -194,7 +189,7 @@ fun Display_Dialogue(game: GameManager, entity: Entity, text: String) {
                     .padding(10.dp),
                 fontFamily = pixelOperator,
                 fontSize = game.FONT_SIZE,
-                text=current_string
+                text = current_string
             )
         }
     }
@@ -203,14 +198,16 @@ fun Display_Dialogue(game: GameManager, entity: Entity, text: String) {
 
 
 @Composable
-fun Correct_Incorrect_Dialogue(game: GameManager, entity: Entity){
-    val text = remember { if(entity.PLAYER_STATE == PlayerState.CORRECT) "HAPPY QUACK QUACKKK" else "UNHAPPY QUACK QUACKK QUACKK" }
+fun Correct_Incorrect_Dialogue(game: GameManager, entity: Entity) {
+    val text =
+        remember { if (entity.PLAYER_STATE == PlayerState.CORRECT) "HAPPY QUACK QUACKKK" else "UNHAPPY QUACK QUACKK QUACKK" }
     Display_Dialogue(game, entity, text)
 }
 
 @Composable
 fun Item_Dialogue(game: GameManager, entity: Entity) {
-    val text = remember { if(entity.PLAYER_STATE == PlayerState.ITEM_SUCCESS) "ITEM HEALED YOU!" else "NO ITEM LEFT!" }
+    val text =
+        remember { if (entity.PLAYER_STATE == PlayerState.ITEM_SUCCESS) "ITEM HEALED YOU!" else "NO ITEM LEFT!" }
     Display_Dialogue(game, entity, text)
 }
 
@@ -228,55 +225,63 @@ fun Game_Over(game: GameManager, entity: Entity) {
 
     Box(
         modifier = Modifier
-            .padding(top=game.TOP_PADDING )
+            .padding(top = game.TOP_PADDING)
             .fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
-        Column(  horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("GAME OVER", fontFamily = vt323, fontSize = game.FONT_SIZE * 2)
 
-        Row() {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(20.dp),
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(20.dp)
-            ) {
-                Text(
-                    "ATTACKS x${entity.ATTACK_COUNT}",
-                    fontFamily = vt323,
-                    fontSize = game.FONT_SIZE
-                )
-                Text(
-                    "ENEMIES DEFEATED x${entity.ENEMIES_DEFEATED}",
-                    fontFamily = vt323,
-                    fontSize = game.FONT_SIZE
-                )
-                Text("TOTAL", fontFamily = vt323, fontSize = game.FONT_SIZE)
-                Text("HIGH SCORE", fontFamily = vt323, fontSize = game.FONT_SIZE)
-            }
+            Row() {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(20.dp)
+                ) {
+                    Text(
+                        "ATTACKS x${entity.ATTACK_COUNT}",
+                        fontFamily = vt323,
+                        fontSize = game.FONT_SIZE
+                    )
+                    Text(
+                        "ENEMIES DEFEATED x${entity.ENEMIES_DEFEATED}",
+                        fontFamily = vt323,
+                        fontSize = game.FONT_SIZE
+                    )
+                    Text("TOTAL", fontFamily = vt323, fontSize = game.FONT_SIZE)
+                    Text("HIGH SCORE", fontFamily = vt323, fontSize = game.FONT_SIZE)
+                }
 
-            // Column 2: values
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(20.dp),
-                modifier = Modifier.padding(20.dp)
-            ) {
-                Text("${entity.ATTACK_COUNT * 1}pts", fontFamily = vt323, fontSize = game.FONT_SIZE)
-                Text(
-                    "${entity.ENEMIES_DEFEATED * 20}pts",
-                    fontFamily = vt323,
-                    fontSize = game.FONT_SIZE
-                )
-                Text(
-                    "${entity.ATTACK_COUNT * 1 + entity.ENEMIES_DEFEATED * 20}pts",
-                    fontFamily = vt323,
-                    fontSize = game.FONT_SIZE
-                )
-                Text("0pts", fontFamily = vt323, fontSize = game.FONT_SIZE) // your saved high score
-            }
+                // Column 2: values
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    modifier = Modifier.padding(20.dp)
+                ) {
+                    Text(
+                        "${entity.ATTACK_COUNT * 1}pts",
+                        fontFamily = vt323,
+                        fontSize = game.FONT_SIZE
+                    )
+                    Text(
+                        "${entity.ENEMIES_DEFEATED * 20}pts",
+                        fontFamily = vt323,
+                        fontSize = game.FONT_SIZE
+                    )
+                    Text(
+                        "${entity.ATTACK_COUNT * 1 + entity.ENEMIES_DEFEATED * 20}pts",
+                        fontFamily = vt323,
+                        fontSize = game.FONT_SIZE
+                    )
+                    Text(
+                        "0pts",
+                        fontFamily = vt323,
+                        fontSize = game.FONT_SIZE
+                    ) // your saved high score
+                }
 
-        }
+            }
         }
     }
 

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,13 +27,13 @@ import com.example.project.ui.theme.pixelOperator
 import kotlin.random.Random
 import kotlin.random.nextInt
 
-enum class GameState { TITLE_SCREEN, TUTORIAL, ACTION, ATTACK_DIALOGUE, ITEM_DIALOGUE, DIALOGUE, TASK, CORRECT_INCORRECT, GAME_OVER}
-enum class PlayerState { DEFAULT, ATTACK, ITEM, RUN, CORRECT, INCORRECT, ITEM_SUCCESS, ITEM_FAIL}
-enum class EnemyState {ALIVE, DEFEATED }
+enum class GameState { TITLE_SCREEN, TUTORIAL, ACTION, ATTACK_DIALOGUE, ITEM_DIALOGUE, DIALOGUE, TASK, CORRECT_INCORRECT, GAME_OVER }
+enum class PlayerState { DEFAULT, ATTACK, ITEM, RUN, CORRECT, INCORRECT, ITEM_SUCCESS, ITEM_FAIL }
+enum class EnemyState { ALIVE, DEFEATED }
 
 class Item(val name: String, var quantity: Int, val heal_amount: Float)
 
-class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp){
+class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp) {
     var INDEX by mutableIntStateOf(0)
     var GAME_STATE by mutableStateOf(GameState.TITLE_SCREEN)
 
@@ -41,16 +42,16 @@ class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp){
     var WINDOW_HEIGHT = 0.dp
     var TOP_PADDING = 0.dp
 
-    val DIALOGUE_DELAY = 85L
+    val DIALOGUE_DELAY = 40L
     val FONT_SIZE = 24.sp
-    val ACTIONS =  mutableListOf("ATTACK", "ITEM", "RUN")
+    val ACTIONS = mutableListOf("ATTACK", "ITEM", "RUN")
     val ATTACKS = mutableListOf("PEW", "PEW", "PEW", "PEW")
     val ITEMS = mutableListOf(
         Item("APPLE", 3, 0.1f),
         Item("BANANA", 1, 0.5f),
         Item("ORANGE", 2, 0.2f),
         Item("PEAR", 1, 1f),
-        )
+    )
 
 
     var previous = GameState.TITLE_SCREEN
@@ -70,8 +71,6 @@ class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp){
 
     @Composable
     fun draw_window() {
-
-
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -89,6 +88,23 @@ class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp){
 
         }
     }
+
+    @Composable
+    fun draw_background() {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+        ) {
+            Box(
+                modifier = Modifier
+                    .padding(top = TOP_PADDING + WINDOW_HEIGHT)
+                    .fillMaxSize()
+                    .background(Color(0xFFFFD93B))
+            )
+        }
+    }
+
 
 }
 
@@ -116,18 +132,18 @@ class Quiz(val context: Context) {
             .use { it.readLines() }
 
         // working with the strings
-        QUESTION= lines.dropLast(1)
+        QUESTION = lines.dropLast(1)
         SOLUTION = lines.last().toInt() // the solution
         QUIZ_LENGTH = QUESTION.size
 
-        }
+    }
 
     fun incease_index() {
-        if(INDEX < QUIZ_LENGTH - 1) INDEX ++ else INDEX = 0
+        if (INDEX < QUIZ_LENGTH - 1) INDEX++ else INDEX = 0
     }
 
     fun decrease_index() {
-        if(INDEX == 0) INDEX = QUIZ_LENGTH - 1 else INDEX --
+        if (INDEX == 0) INDEX = QUIZ_LENGTH - 1 else INDEX--
 
     }
 
@@ -135,14 +151,14 @@ class Quiz(val context: Context) {
         INDEX = 0
     }
 
-    fun check_solution() : Boolean {
+    fun check_solution(): Boolean {
         return (SOLUTION - 1 == INDEX)
 
     }
 
 
     @Composable
-    fun Draw(){
+    fun Draw() {
         val copy = QUESTION.toMutableList()
         copy[INDEX] = "> " + copy[INDEX]
 
@@ -194,18 +210,18 @@ class Quiz(val context: Context) {
 
 
                     ) {
-                        Draw()
-
-                    }
+                    Draw()
 
                 }
 
             }
+
         }
     }
+}
 
 
-class Entity () {
+class Entity() {
     var ENEMY_HEALTH by mutableStateOf(1f)
         private set
     var PLAYER_HEALTH by mutableStateOf(1f)
@@ -225,9 +241,9 @@ class Entity () {
     }
 
 
-    fun enemey_is_defeated() : Boolean {
-        if (ENEMY_HEALTH <= 0 ) {
-            ENEMIES_DEFEATED ++
+    fun enemey_is_defeated(): Boolean {
+        if (ENEMY_HEALTH <= 0) {
+            ENEMIES_DEFEATED++
             ENEMY_HEALTH = 1F
             return true
         }
@@ -240,8 +256,8 @@ class Entity () {
     }
 
     // PLAYER FUNCTIONS
-    fun increase_player(amount: Float){
-        PLAYER_HEALTH = if(PLAYER_HEALTH + amount <= 1f) PLAYER_HEALTH + amount else 1f
+    fun increase_player(amount: Float) {
+        PLAYER_HEALTH = if (PLAYER_HEALTH + amount <= 1f) PLAYER_HEALTH + amount else 1f
     }
 
     fun decrease_player() {
@@ -261,15 +277,13 @@ class Entity () {
         PLAYER_STATE = PlayerState.DEFAULT
     }
 
-    fun player_is_defeated() : Boolean {
+    fun player_is_defeated(): Boolean {
         return PLAYER_HEALTH <= 0f
     }
 
     fun attacked() {
-        ATTACK_COUNT ++
+        ATTACK_COUNT++
     }
-
-
 
 
 }
