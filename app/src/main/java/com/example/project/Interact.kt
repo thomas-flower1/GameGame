@@ -1,5 +1,6 @@
 package com.example.project
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -170,29 +171,31 @@ fun Dpad(game: GameManager, quiz: Quiz, entity: Entity){
 
 fun handle_left(game: GameManager, quiz: Quiz, entity: Entity) {
     // need to make a difference between these two now
-    if(game.GAME_STATE == GameState.ACTION){
-        game.INDEX = if (game.INDEX == 0) game.ACTIONS.size - 1 else game.INDEX - 1
-    } else if (entity.PLAYER_STATE == PlayerState.ATTACK|| entity.PLAYER_STATE == PlayerState.ITEM) {
-        game.INDEX = if (game.INDEX == 0) game.ATTACKS.size - 1 else game.INDEX - 1
-
+    if (entity.PLAYER_STATE == PlayerState.ATTACK || entity.PLAYER_STATE == PlayerState.ITEM) {
+        game.INDEX = if (game.INDEX <= 0) game.ATTACKS.size - 1 else game.INDEX - 1
+    } else if (entity.PLAYER_STATE == PlayerState.RUN) {
+        game.INDEX = if (game.INDEX == 0) 1 else 0
+    } else if (game.GAME_STATE == GameState.ACTION) {
+        game.INDEX = if (game.INDEX <= 0) game.ACTIONS.size - 1 else game.INDEX - 1
     }
 
 }
 
-fun handle_right(game: GameManager, quiz: Quiz, entity: Entity){
-    if(game.GAME_STATE == GameState.ACTION) {
+fun handle_right(game: GameManager, quiz: Quiz, entity: Entity) {
+    if (entity.PLAYER_STATE == PlayerState.ATTACK || entity.PLAYER_STATE == PlayerState.ITEM) {
+        game.INDEX = if (game.INDEX >= game.ATTACKS.size - 1) 0 else game.INDEX + 1
+    } else if (entity.PLAYER_STATE == PlayerState.RUN) {
+        game.INDEX = if (game.INDEX == 0) 1 else 0
+    } else if (game.GAME_STATE == GameState.ACTION) {
         game.INDEX = if (game.INDEX == game.ACTIONS.size - 1) 0 else game.INDEX + 1
-    } else if(entity.PLAYER_STATE == PlayerState.ATTACK || entity.PLAYER_STATE == PlayerState.ITEM) {
-        game.INDEX = if (game.INDEX == game.ATTACKS.size - 1) 0 else game.INDEX + 1
     }
 }
 
 fun handle_up(game: GameManager, quiz: Quiz, entity: Entity) {
-    if(game.GAME_STATE == GameState.ACTION) {
-        game.INDEX = if (game.INDEX == 0) 2 else 0 // ugly hardcoded hmm
-    } else if (entity.PLAYER_STATE == PlayerState.ATTACK || entity.PLAYER_STATE == PlayerState.ITEM) {
+    if (entity.PLAYER_STATE == PlayerState.ATTACK || entity.PLAYER_STATE == PlayerState.ITEM) {
         game.INDEX = if (game.INDEX == 0 || game.INDEX == 1) game.INDEX + 2 else game.INDEX - 2
-
+    } else if (game.GAME_STATE == GameState.ACTION) {
+        game.INDEX = if (game.INDEX == 0) 2 else 0 // ugly hardcoded hmm
     } else if (game.GAME_STATE == GameState.TASK) {
         quiz.decrease_index()
     }
@@ -200,10 +203,10 @@ fun handle_up(game: GameManager, quiz: Quiz, entity: Entity) {
 }
 
 fun handle_down(game: GameManager, quiz: Quiz, entity: Entity) {
-    if(game.GAME_STATE == GameState.ACTION) {
-        game.INDEX = if (game.INDEX == 0) 2 else 0
-    } else if (entity.PLAYER_STATE == PlayerState.ATTACK || entity.PLAYER_STATE == PlayerState.ITEM) {
+    if (entity.PLAYER_STATE == PlayerState.ATTACK || entity.PLAYER_STATE == PlayerState.ITEM) {
         game.INDEX = if (game.INDEX == 0 || game.INDEX == 1) game.INDEX + 2 else game.INDEX - 2
+    } else if (game.GAME_STATE == GameState.ACTION) {
+        game.INDEX = if (game.INDEX == 0) 2 else 0
     } else if (game.GAME_STATE == GameState.TASK) {
         quiz.incease_index()
     }
@@ -238,23 +241,39 @@ fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
         entity.reset_player_state()
 
         game.reset_index()
-        game.GAME_STATE = GameState.TASK
+        game.GAME_STATE = GameState.ATTACK_DIALOGUE
 
 
     }
     else if (entity.PLAYER_STATE == PlayerState.ITEM) {
-        // TODO make it so that we use an item
-        entity.increase_player()
-        entity.reset_player_state()
+        // Get the index amounts
+        val quantity = game.ITEMS[game.INDEX].quantity
+        if(quantity > 0){
+            // use the item
+            game.ITEMS[game.INDEX].quantity --;
+            entity.increase_player(game.ITEMS[game.INDEX].heal_amount)
+            entity.PLAYER_STATE = PlayerState.ITEM_SUCCESS
+
+        } else {
+            entity.PLAYER_STATE = PlayerState.ITEM_FAIL
+        }
 
         game.reset_index()
-        game.GAME_STATE = GameState.TASK
+        game.GAME_STATE = GameState.ITEM_DIALOGUE
     }
 
     else if (entity.PLAYER_STATE == PlayerState.RUN) {
-        // TODO need for fis this
+        if (game.INDEX == 0) {
+            entity.reset_enemy()
+            entity.reset_player()
+            game.GAME_STATE = GameState.TITLE_SCREEN
+
+        } else {
+            game.GAME_STATE = GameState.ACTION
+            entity.reset_player_state()
+        }
         game.reset_index()
-        game.GAME_STATE = GameState.TITLE_SCREEN
+
     }
 
     else if (game.GAME_STATE == GameState.ACTION) {
@@ -263,6 +282,7 @@ fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
             1 -> entity.PLAYER_STATE = PlayerState.ITEM
             2 -> entity.PLAYER_STATE = PlayerState.RUN
         }
+        game.reset_index()
     }
 
     else if (game.GAME_STATE == GameState.TASK) {
@@ -299,6 +319,13 @@ fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
         game.reset_index()
         game.GAME_STATE = GameState.TITLE_SCREEN
         
+    }
+
+    else if (game.GAME_STATE == GameState.ATTACK_DIALOGUE || game.GAME_STATE == GameState.ITEM_DIALOGUE) {
+        entity.reset_player_state()
+        game.reset_index()
+        game.GAME_STATE = GameState.TASK
+
     }
 
 

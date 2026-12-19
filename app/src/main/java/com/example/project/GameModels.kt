@@ -26,9 +26,11 @@ import com.example.project.ui.theme.pixelOperator
 import kotlin.random.Random
 import kotlin.random.nextInt
 
-enum class GameState { TITLE_SCREEN, TUTORIAL, ACTION, DIALOGUE, TASK, CORRECT_INCORRECT, GAME_OVER}
-enum class PlayerState { DEFAULT, ATTACK, ITEM, RUN, CORRECT, INCORRECT}
+enum class GameState { TITLE_SCREEN, TUTORIAL, ACTION, ATTACK_DIALOGUE, ITEM_DIALOGUE, DIALOGUE, TASK, CORRECT_INCORRECT, GAME_OVER}
+enum class PlayerState { DEFAULT, ATTACK, ITEM, RUN, CORRECT, INCORRECT, ITEM_SUCCESS, ITEM_FAIL}
 enum class EnemyState {ALIVE, DEFEATED }
+
+class Item(val name: String, var quantity: Int, val heal_amount: Float)
 
 class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp){
     var INDEX by mutableIntStateOf(0)
@@ -43,7 +45,13 @@ class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp){
     val FONT_SIZE = 24.sp
     val ACTIONS =  mutableListOf("ATTACK", "ITEM", "RUN")
     val ATTACKS = mutableListOf("PEW", "PEW", "PEW", "PEW")
-    val ITEMS = mutableListOf("APPLE", "ENERGY DRINK", "COOKIE MHM")
+    val ITEMS = mutableListOf(
+        Item("APPLE", 3, 0.1f),
+        Item("BANANA", 1, 0.5f),
+        Item("ORANGE", 2, 0.2f),
+        Item("PEAR", 1, 1f),
+        )
+
 
     var previous = GameState.TITLE_SCREEN
 
@@ -232,8 +240,8 @@ class Entity () {
     }
 
     // PLAYER FUNCTIONS
-    fun increase_player(){
-        PLAYER_HEALTH += 0.1f
+    fun increase_player(amount: Float){
+        PLAYER_HEALTH = if(PLAYER_HEALTH + amount <= 1f) PLAYER_HEALTH + amount else 1f
     }
 
     fun decrease_player() {

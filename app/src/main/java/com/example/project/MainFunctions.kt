@@ -152,19 +152,30 @@ fun Action(game: GameManager, entity: Entity) {
                 Draw_Action(game, game.ATTACKS, game.INDEX)
 
             } else if(entity.PLAYER_STATE == PlayerState.ITEM) {
-                Draw_Action(game, game.ITEMS, game.INDEX)
+                // need to create the list of strings to display
+                val item_strings = mutableListOf<String>()
+
+                for (item in game.ITEMS) {
+                    item_strings.add("${item.name}x${item.quantity}")
+                }
 
 
-            } else {
-                Draw_Action(game, game.ACTIONS, game.INDEX)
+                Draw_Action(game, item_strings, game.INDEX)
+
+                // if the player state is run
+            } else if (entity.PLAYER_STATE == PlayerState.RUN) {
+                Draw_Action(game, mutableListOf("Yes", "No"), game.INDEX)
+
+            }
+            else {
+                    Draw_Action(game, game.ACTIONS, game.INDEX)
             }
         }
     }
 }
 
 @Composable
-fun Correct_Incorrect_Dialogue(game: GameManager, entity: Entity) {
-    val text = remember { if(entity.PLAYER_STATE == PlayerState.CORRECT) "HAPPY QUACK QUACKKK" else "UNHAPPY QUACK QUACKK QUACKK" }
+fun Display_Dialogue(game: GameManager, entity: Entity, text: String) {
     Duck(game)
     Health(game, entity)
 
@@ -187,6 +198,26 @@ fun Correct_Incorrect_Dialogue(game: GameManager, entity: Entity) {
             )
         }
     }
+
+}
+
+
+@Composable
+fun Correct_Incorrect_Dialogue(game: GameManager, entity: Entity){
+    val text = remember { if(entity.PLAYER_STATE == PlayerState.CORRECT) "HAPPY QUACK QUACKKK" else "UNHAPPY QUACK QUACKK QUACKK" }
+    Display_Dialogue(game, entity, text)
+}
+
+@Composable
+fun Item_Dialogue(game: GameManager, entity: Entity) {
+    val text = remember { if(entity.PLAYER_STATE == PlayerState.ITEM_SUCCESS) "ITEM HEALED YOU!" else "NO ITEM LEFT!" }
+    Display_Dialogue(game, entity, text)
+}
+
+@Composable
+fun Attack_Dialogue(game: GameManager, entity: Entity) {
+    val text = remember { "QUACK OUCH QUACK" }
+    Display_Dialogue(game, entity, text)
 
 }
 
