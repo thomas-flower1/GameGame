@@ -212,10 +212,10 @@ fun handle_down(game: GameManager, quiz: Quiz, entity: Entity) {
 
 
 fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
-    if (game.GAME_STATE == GameState.TITLE_SCREEN) {
-        game.next()
-        game.reset_index()
 
+    if (game.GAME_STATE == GameState.TITLE_SCREEN) {
+        game.reset_index()
+        game.GAME_STATE = GameState.TUTORIAL
     }
 
     else if (game.GAME_STATE == GameState.TUTORIAL) {
@@ -224,30 +224,37 @@ fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
         if (game.INDEX < TUTORIAL_SCREENS - 1) {
             game.INDEX++
         } else {
-            game.next()
+            game.GAME_STATE = GameState.DIALOGUE
             game.reset_index()
         }
     }
     else if (game.GAME_STATE == GameState.DIALOGUE) {
-        game.next()
+        game.GAME_STATE = GameState.ACTION
         game.reset_index()
     }
     else if (entity.PLAYER_STATE == PlayerState.ATTACK) {
-        entity.ENEMY_HEALTH -= 0.1f
-        game.next()
+        entity.attacked()
+        entity.decrease_enemy()
+        entity.reset_player_state()
+
         game.reset_index()
-        entity.PLAYER_STATE = PlayerState.DEFAULT
+        game.GAME_STATE = GameState.TASK
+
+
     }
     else if (entity.PLAYER_STATE == PlayerState.ITEM) {
-        entity.PLAYER_HEALTH += 0.1f
-        game.next()
+        // TODO make it so that we use an item
+        entity.increase_player()
+        entity.reset_player_state()
+
         game.reset_index()
-        entity.PLAYER_STATE = PlayerState.DEFAULT
+        game.GAME_STATE = GameState.TASK
     }
+
     else if (entity.PLAYER_STATE == PlayerState.RUN) {
-        // need to render a comfirmation
-        game.GAME_STATE = GameState.TITLE_SCREEN
+        // TODO need for fis this
         game.reset_index()
+        game.GAME_STATE = GameState.TITLE_SCREEN
     }
 
     else if (game.GAME_STATE == GameState.ACTION) {
@@ -260,10 +267,38 @@ fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
 
     else if (game.GAME_STATE == GameState.TASK) {
         if (!quiz.check_solution()) {
-            entity.PLAYER_HEALTH -= 0.2f
+            entity.decrease_player()
+            entity.PLAYER_STATE = PlayerState.INCORRECT
+        } else {
+            entity.PLAYER_STATE = PlayerState.CORRECT
         }
 
-        game.next()
+        game.GAME_STATE = GameState.CORRECT_INCORRECT
+    }
+
+    else if (game.GAME_STATE == GameState.CORRECT_INCORRECT) {
+        if (entity.enemey_is_defeated()) {
+            game.GAME_STATE = GameState.DIALOGUE
+        }
+
+        if(entity.player_is_defeated()) {
+          game.GAME_STATE = GameState.GAME_OVER
+
+        } else {
+          game.GAME_STATE = GameState.DIALOGUE
+
+        }
+
+        entity.reset_player_state()
+    }
+
+    else if (game.GAME_STATE == GameState.GAME_OVER) {
+        entity.reset_player()
+        entity.reset_enemy()
+
+        game.reset_index()
+        game.GAME_STATE = GameState.TITLE_SCREEN
+        
     }
 
 

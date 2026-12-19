@@ -17,16 +17,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 
 
-object TaskManager {
-    val ARROW_X_COORDS = List(5) { Animatable(300f) }
-    var ARROW_WIDTH by mutableStateOf(0)
-    var PLAYER_WIDTH by mutableStateOf(0)
-    var PLAYER_X_COORD by mutableStateOf(50f)
-    var COUNT = 0;
-
-}
-
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,6 +45,8 @@ fun Game() {
     val quiz = remember { Quiz(context) }
     val entity = remember { Entity() }
 
+
+
     // DRAWING SPRITES AND BACKGROUND
     game.draw_window()
     Dpad(game, quiz, entity)
@@ -65,13 +57,10 @@ fun Game() {
         GameState.ACTION -> Action(game, entity)
         GameState.DIALOGUE -> Dialogue(game, context, "duck.txt", entity)
         GameState.TASK -> quiz.Question(game, entity)
+        GameState.CORRECT_INCORRECT -> Correct_Incorrect_Dialogue(game, entity)
+        GameState.GAME_OVER -> Game_Over(game, entity)
         else -> return
     }
-
-
-
-
-
 
 
 }
