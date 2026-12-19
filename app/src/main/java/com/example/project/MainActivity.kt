@@ -59,6 +59,8 @@ fun Game() {
         GameState.TASK -> quiz.Question(game, entity)
         GameState.CORRECT_INCORRECT -> Correct_Incorrect_Dialogue(game, entity)
         GameState.GAME_OVER -> Game_Over(game, entity)
+        GameState.ITEM_DIALOGUE -> Item_Dialogue(game, entity)
+        GameState.ATTACK_DIALOGUE -> Attack_Dialogue(game, entity)
         else -> return
     }
 
