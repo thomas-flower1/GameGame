@@ -135,26 +135,34 @@ fun Draw_Health(game: GameManager, text: String, padding_x: Dp, padding_y: Dp, p
 
 
 // HELPER FUNCTIONS
-
 @Composable
 fun Bordered_Box(game: GameManager, content: @Composable BoxScope.() -> Unit) {
     val shape = CutCornerShape(4.dp)
 
+    // Outer box: positions the panel on the screen
     Box(
         modifier = Modifier
-            .width(game.SCREEN_WIDTH * 0.95f)
-            .height(game.SCREEN_HEIGHT * 0.15f)
-            .border(1.dp, Color.Black, shape)
-            .padding(2.dp)
+            .padding(top = game.SCREEN_HEIGHT * 0.32f)
+            .background(Color.White)
+            .fillMaxWidth(),
+        contentAlignment = Alignment.Center
     ) {
+        // Double border
         Box(
-
             modifier = Modifier
-                .fillMaxSize()
-                .border(2.dp, Color.Black, shape)
-                .padding(2.dp),
-            content = content
-        )
+                .width(game.SCREEN_WIDTH * 0.95f)
+                .height(game.SCREEN_HEIGHT * 0.15f)
+                .border(1.dp, Color.Black, shape)
+                .padding(2.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .border(2.dp, Color.Black, shape)
+                    .padding(2.dp),
+                content = content
+            )
+        }
     }
 }
 

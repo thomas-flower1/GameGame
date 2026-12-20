@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.project.ui.theme.pixelOperator
@@ -109,62 +110,42 @@ fun Dialogue(game: GameManager, context: Context, filename: String, entity: Enti
     Duck(game)
     Health(game, entity)
 
-    // Drawing the outline box
-    Box(
-        modifier = Modifier
-            .padding(top = game.SCREEN_HEIGHT * 0.32f)
-            .background(Color.White)
-            .fillMaxWidth(),
-        contentAlignment = Alignment.Center
-    ) {
-        Bordered_Box(game) {
-            Text(
-                modifier = Modifier
-                    .padding(10.dp),
-                fontFamily = pixelOperator,
-                fontSize = game.FONT_SIZE,
-                text = current_string
-            )
-        }
+    Bordered_Box(game) {
+        Text(
+            modifier = Modifier
+                .padding(10.dp),
+            fontFamily = pixelOperator,
+            fontSize = game.FONT_SIZE,
+            text = current_string
+        )
     }
 }
 
+
 @Composable
 fun Action(game: GameManager, entity: Entity) {
-
-    // helper functions
     Duck(game)
     Health(game, entity)
 
-    Box(
-        modifier = Modifier
-            .padding(top = game.SCREEN_HEIGHT * 0.32f)
-            .background(Color.White)
-            .fillMaxWidth(),
-        contentAlignment = Alignment.Center
-    ) {
-        Bordered_Box(game) {
-            if (entity.PLAYER_STATE == PlayerState.ATTACK) {
-                Draw_Action(game, game.ATTACKS, game.INDEX)
+    Bordered_Box(game) {
+        if (entity.PLAYER_STATE == PlayerState.ATTACK) {
+            Draw_Action(game, game.ATTACKS, game.INDEX)
 
-            } else if (entity.PLAYER_STATE == PlayerState.ITEM) {
-                // need to create the list of strings to display
-                val item_strings = mutableListOf<String>()
+        } else if (entity.PLAYER_STATE == PlayerState.ITEM) {
+            // need to create the list of strings to display
+            val item_strings = mutableListOf<String>()
 
-                for (item in game.ITEMS) {
-                    item_strings.add("${item.name}x${item.quantity}")
-                }
-
-
-                Draw_Action(game, item_strings, game.INDEX)
-
-                // if the player state is run
-            } else if (entity.PLAYER_STATE == PlayerState.RUN) {
-                Draw_Action(game, mutableListOf("Yes", "No"), game.INDEX)
-
-            } else {
-                Draw_Action(game, game.ACTIONS, game.INDEX)
+            for (item in game.ITEMS) {
+                item_strings.add("${item.name}x${item.quantity}")
             }
+
+            Draw_Action(game, item_strings, game.INDEX)
+
+        } else if (entity.PLAYER_STATE == PlayerState.RUN) {
+            Draw_Action(game, mutableListOf("Yes", "No"), game.INDEX)
+
+        } else {
+            Draw_Action(game, game.ACTIONS, game.INDEX)
         }
     }
 }
@@ -176,24 +157,14 @@ fun Display_Dialogue(game: GameManager, entity: Entity, text: String) {
 
     val current_string = Type_Text(text, game.DIALOGUE_DELAY)
 
-    Box(
-        modifier = Modifier
-            .padding(top = game.SCREEN_HEIGHT * 0.32f)
-            .background(Color.White)
-            .fillMaxWidth(),
-        contentAlignment = Alignment.Center
-    ) {
-        Bordered_Box(game) {
-            Text(
-                modifier = Modifier
-                    .padding(10.dp),
-                fontFamily = pixelOperator,
-                fontSize = game.FONT_SIZE,
-                text = current_string
-            )
-        }
+    Bordered_Box(game) {
+        Text(
+            modifier = Modifier.padding(10.dp),
+            fontFamily = pixelOperator,
+            fontSize = game.FONT_SIZE,
+            text = current_string
+        )
     }
-
 }
 
 
@@ -219,9 +190,28 @@ fun Attack_Dialogue(game: GameManager, entity: Entity) {
 }
 
 @Composable
+private fun GameText(text: String, game: GameManager, size: TextUnit = game.FONT_SIZE) {
+    Text(text, fontFamily = vt323, fontSize = size)
+}
+
+@Composable
+private fun ScoreRow(label: String, value: String, game: GameManager) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        GameText(label, game)
+        GameText(value, game)
+    }
+}
+
+@Composable
 fun Game_Over(game: GameManager, entity: Entity) {
-    // Attack = 1 point
-    // Enemy defeated = 20 points
+    // Attack = 1 point, enemy defeated = 20 points
+    val attackPoints = entity.ATTACK_COUNT * 1
+    val enemyPoints = entity.ENEMIES_DEFEATED * 20
+    val total = attackPoints + enemyPoints
+    val highScore = 0 // your saved high score
 
     Box(
         modifier = Modifier
@@ -229,60 +219,17 @@ fun Game_Over(game: GameManager, entity: Entity) {
             .fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("GAME OVER", fontFamily = vt323, fontSize = game.FONT_SIZE * 2)
+        Column(
+            modifier = Modifier.fillMaxWidth(0.8f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            GameText("GAME OVER", game, game.FONT_SIZE * 2)
 
-            Row() {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(20.dp)
-                ) {
-                    Text(
-                        "ATTACKS x${entity.ATTACK_COUNT}",
-                        fontFamily = vt323,
-                        fontSize = game.FONT_SIZE
-                    )
-                    Text(
-                        "ENEMIES DEFEATED x${entity.ENEMIES_DEFEATED}",
-                        fontFamily = vt323,
-                        fontSize = game.FONT_SIZE
-                    )
-                    Text("TOTAL", fontFamily = vt323, fontSize = game.FONT_SIZE)
-                    Text("HIGH SCORE", fontFamily = vt323, fontSize = game.FONT_SIZE)
-                }
-
-                // Column 2: values
-                Column(
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
-                    modifier = Modifier.padding(20.dp)
-                ) {
-                    Text(
-                        "${entity.ATTACK_COUNT * 1}pts",
-                        fontFamily = vt323,
-                        fontSize = game.FONT_SIZE
-                    )
-                    Text(
-                        "${entity.ENEMIES_DEFEATED * 20}pts",
-                        fontFamily = vt323,
-                        fontSize = game.FONT_SIZE
-                    )
-                    Text(
-                        "${entity.ATTACK_COUNT * 1 + entity.ENEMIES_DEFEATED * 20}pts",
-                        fontFamily = vt323,
-                        fontSize = game.FONT_SIZE
-                    )
-                    Text(
-                        "0pts",
-                        fontFamily = vt323,
-                        fontSize = game.FONT_SIZE
-                    ) // your saved high score
-                }
-
-            }
+            ScoreRow("ATTACKS x${entity.ATTACK_COUNT}", "${attackPoints}pts", game)
+            ScoreRow("ENEMIES DEFEATED x${entity.ENEMIES_DEFEATED}", "${enemyPoints}pts", game)
+            ScoreRow("TOTAL", "${total}pts", game)
+            ScoreRow("HIGH SCORE", "${highScore}pts", game)
         }
     }
-
 }
