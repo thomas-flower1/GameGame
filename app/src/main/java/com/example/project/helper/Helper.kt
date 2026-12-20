@@ -20,5 +20,11 @@ fun readCsv(context: Context, filename: String): List<String> {
     return context.assets.open(filename).bufferedReader().use { it.readLines() }
 }
 
+fun readQuestions(context: Context, filename: String): List<String> {
+    return context.assets.open(filename).bufferedReader().use {
+        it.readText().split("---").map { chunk -> chunk.trim() }
+    }
+}
+
 
 

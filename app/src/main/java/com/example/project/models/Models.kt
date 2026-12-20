@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,6 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.project.helper.readCsv
+import com.example.project.helper.readQuestions
 import com.example.project.ui.BorderedBox
 import com.example.project.ui.Duck
 import com.example.project.ui.theme.pixelOperator
@@ -65,37 +68,23 @@ class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp) {
 }
 
 class Quiz(val context: Context) {
-    val COUNT = 10 // number of available files
+    var filename = "quiz.txt"
     var SOLUTION = 0
     var QUIZ_LENGTH = 0
-    var QUESTION by mutableStateOf(listOf<String>())
+    var QUESTION by mutableStateOf("")
     var INDEX by mutableStateOf(0)
         private set
+    val questions = readQuestions(context, filename)
 
-    init {
-        // on creation generate a quiz
-        newQuiz()
-    }
 
     fun newQuiz() {
-        // TODO change this to the new model
-        // function that populates formats the string and assigns the solution
-        INDEX = 0
-        val filename = "quiz" + Random.nextInt(1..COUNT) + ".txt"
-
-        // reading the file
-        val lines: List<String> = context.assets.open(filename)
-            .bufferedReader()
-            .use { it.readLines() }
-
-        // working with the strings
-        QUESTION = lines.dropLast(1)
-        SOLUTION = lines.last().toInt() // the solution
-        QUIZ_LENGTH = QUESTION.size
-
+        val randomIndex = Random.nextInt(0, questions.size)
+        QUESTION = questions[randomIndex].lines().dropLast(1).joinToString("\n")
+        SOLUTION = questions[randomIndex].trim().lines().last().trim().toInt()
+        QUIZ_LENGTH = questions[randomIndex].lines().size - 1
     }
 
-    fun inceaseIndex() {
+    fun increaseIndex() {
         if (INDEX < QUIZ_LENGTH - 1) INDEX++ else INDEX = 0
     }
 
@@ -114,9 +103,10 @@ class Quiz(val context: Context) {
     }
 
 
+
     @Composable
     fun Draw() {
-        val copy = QUESTION.toMutableList()
+        val copy = QUESTION.lines().toMutableList()
         copy[INDEX] = "> " + copy[INDEX]
 
         // Display to the screen
@@ -125,7 +115,6 @@ class Quiz(val context: Context) {
             fontSize = 18.sp,
             fontFamily = pixelOperator
         )
-
     }
 
     @Composable
@@ -133,6 +122,8 @@ class Quiz(val context: Context) {
         Duck(game)
         BorderedBox(game) {
         }
+
+
         Box(
             modifier = Modifier
                 .padding(top = game.TOP_PADDING)
@@ -187,7 +178,7 @@ class Entity() {
     }
 
 
-    fun enemeyIsdefeated(): Boolean {
+    fun enemyIsDefeated(): Boolean {
         if (ENEMY_HEALTH <= 0) {
             ENEMIES_DEFEATED++
             ENEMY_HEALTH = 1F

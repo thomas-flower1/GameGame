@@ -57,7 +57,7 @@ fun handleDown(game: GameManager, quiz: Quiz, entity: Entity) {
         // HARDCODED FOR THE 3 MENU
         game.INDEX = if (game.INDEX == 0) 2 else 0
     } else if (game.GAME_STATE == GameState.TASK) {
-        quiz.inceaseIndex()
+        quiz.increaseIndex()
     }
 }
 
@@ -131,7 +131,7 @@ fun handlerA(game: GameManager, quiz: Quiz, entity: Entity) {
 
         game.GAME_STATE = GameState.CORRECT_INCORRECT
     } else if (game.GAME_STATE == GameState.CORRECT_INCORRECT) {
-        if (entity.enemeyIsdefeated()) {
+        if (entity.enemyIsDefeated()) {
             game.GAME_STATE = GameState.DIALOGUE
         }
 

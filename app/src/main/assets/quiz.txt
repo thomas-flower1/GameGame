@@ -1,0 +1,83 @@
+@Composable
+fun example() {
+  Text(
+    modifier.padding(10.dp),
+    text = "Hello World",
+    fontSize = 10.sp
+    )
+}
+4
+---
+var greeting = "Hello world"
+val shape = "Circle"
+println(greeting)
+println("My favourite shape is " + shape)
+greeting = "Good Morning"
+shape = "Square"
+println(greeting)
+6
+---
+var language = "Kotlin"
+println(language.uppercase())
+println(language.lowercase())
+if (language.isNotEmpty()) {
+    language = null
+}
+5
+---
+var number = 10
+var text = "This is the number: "
+println(text + number)
+if (number > 0) {
+    println("This number is positive")
+} else {
+    println("This number is negative")
+}
+number = "One"
+9
+---
+val number1 = 10
+val number2 = 20
+if(number1 = number2) {
+    println("${number1} is the same as ${number2}")
+} else {
+    println("The numbers are not the same")
+}
+3
+---
+fun add(a: Int, b: Int) {
+    return a + b
+}
+
+fun subtract(a: Int, b: Int): Int {
+    return a - b
+}
+1
+---
+fun add(a: Int, b: Int): Int {
+    return a + b
+}
+
+fun subtract(a: Int, b: Int): Boolean {
+    return a - b
+}
+5
+---
+val items = listOf("sword", "shield")
+println(items.size)
+items.add("potion")
+println(items)
+3
+---
+val items = listOf("sword", "shield", "axe", "potion")
+for (i in items.size - 1..0) {
+    println(items[i])
+}
+2
+---
+@Composable
+fun Counter() {
+    var count = 0
+    Button(onClick = { count++ }) { Text("$count") }
+}
+3
