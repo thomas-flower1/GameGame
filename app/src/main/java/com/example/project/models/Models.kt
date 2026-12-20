@@ -1,11 +1,9 @@
-package com.example.project
+package com.example.project.models
 
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -16,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,13 +21,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.project.ui.BorderedBox
+import com.example.project.ui.Duck
 import com.example.project.ui.theme.pixelOperator
 import kotlin.random.Random
 import kotlin.random.nextInt
-
-enum class GameState { TITLE_SCREEN, TUTORIAL, ACTION, ATTACK_DIALOGUE, ITEM_DIALOGUE, DIALOGUE, TASK, CORRECT_INCORRECT, GAME_OVER }
-enum class PlayerState { DEFAULT, ATTACK, ITEM, RUN, CORRECT, INCORRECT, ITEM_SUCCESS, ITEM_FAIL }
-enum class EnemyState { ALIVE, DEFEATED }
 
 class Item(val name: String, var quantity: Int, val heal_amount: Float)
 
@@ -55,9 +50,6 @@ class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp) {
     )
 
 
-    var previous = GameState.TITLE_SCREEN
-
-
     init {
         WINDOW_WIDTH = SCREEN_WIDTH * 0.99f
         WINDOW_HEIGHT = SCREEN_HEIGHT * 0.4f
@@ -66,46 +58,9 @@ class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp) {
     }
 
 
-    fun reset_index() {
+    fun resetIndex() {
         INDEX = 0
     }
-
-    @Composable
-    fun draw_window() {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = TOP_PADDING),
-            contentAlignment = Alignment.TopCenter
-
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(WINDOW_WIDTH)
-                    .height(WINDOW_HEIGHT)
-                    .border(1.dp, Color.Black)
-                    .background(Color.White)
-            )
-
-        }
-    }
-
-    @Composable
-    fun draw_background() {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black)
-        ) {
-            Box(
-                modifier = Modifier
-                    .padding(top = TOP_PADDING + WINDOW_HEIGHT)
-                    .fillMaxSize()
-                    .background(Color(0xFFFFD93B))
-            )
-        }
-    }
-
 
 }
 
@@ -119,10 +74,11 @@ class Quiz(val context: Context) {
 
     init {
         // on creation generate a quiz
-        new_quiz()
+        newQuiz()
     }
 
-    fun new_quiz() {
+    fun newQuiz() {
+        // TODO change this to the new model
         // function that populates formats the string and assigns the solution
         INDEX = 0
         val filename = "quiz" + Random.nextInt(1..COUNT) + ".txt"
@@ -139,20 +95,20 @@ class Quiz(val context: Context) {
 
     }
 
-    fun incease_index() {
+    fun inceaseIndex() {
         if (INDEX < QUIZ_LENGTH - 1) INDEX++ else INDEX = 0
     }
 
-    fun decrease_index() {
+    fun decreaseIndex() {
         if (INDEX == 0) INDEX = QUIZ_LENGTH - 1 else INDEX--
 
     }
 
-    fun reset_index() {
+    fun resetIndex() {
         INDEX = 0
     }
 
-    fun check_solution(): Boolean {
+    fun checkSolution(): Boolean {
         return (SOLUTION - 1 == INDEX)
 
     }
@@ -173,9 +129,9 @@ class Quiz(val context: Context) {
     }
 
     @Composable
-    fun Question(game: GameManager, entity: Entity) {
+    fun Question(game: GameManager) {
         Duck(game)
-        Bordered_Box(game) {
+        BorderedBox(game) {
         }
         Box(
             modifier = Modifier
@@ -226,12 +182,12 @@ class Entity() {
 
 
     // ENEMY FUNCTIONS
-    fun decrease_enemy() {
+    fun decreaseEnemy() {
         ENEMY_HEALTH -= 0.1f
     }
 
 
-    fun enemey_is_defeated(): Boolean {
+    fun enemeyIsdefeated(): Boolean {
         if (ENEMY_HEALTH <= 0) {
             ENEMIES_DEFEATED++
             ENEMY_HEALTH = 1F
@@ -241,33 +197,33 @@ class Entity() {
 
     }
 
-    fun reset_enemy() {
+    fun resetEnemy() {
         ENEMY_HEALTH = 1f
     }
 
     // PLAYER FUNCTIONS
-    fun increase_player(amount: Float) {
+    fun increasePlayer(amount: Float) {
         PLAYER_HEALTH = if (PLAYER_HEALTH + amount <= 1f) PLAYER_HEALTH + amount else 1f
     }
 
-    fun decrease_player() {
+    fun decreasePlayer() {
         PLAYER_HEALTH -= 0.2f
     }
 
-    fun reset_player() {
+    fun resetPlayer() {
         PLAYER_HEALTH = 1f
-        reset_player_state()
+        resetPlayerState()
 
         // since this happens in game over too
         ATTACK_COUNT = 0
         ENEMIES_DEFEATED = 0
     }
 
-    fun reset_player_state() {
+    fun resetPlayerState() {
         PLAYER_STATE = PlayerState.DEFAULT
     }
 
-    fun player_is_defeated(): Boolean {
+    fun playerIsDefeated(): Boolean {
         return PLAYER_HEALTH <= 0f
     }
 

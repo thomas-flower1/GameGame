@@ -4,17 +4,28 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.project.ui.theme.ProjectTheme
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import com.example.project.models.Entity
+import com.example.project.models.GameManager
+import com.example.project.models.GameState
+import com.example.project.models.Quiz
+import com.example.project.ui.Action
+import com.example.project.ui.AttackDialogue
+import com.example.project.ui.CorrectIncorrectDialogue
+import com.example.project.ui.Dialogue
+import com.example.project.ui.Dpad
+import com.example.project.ui.DrawBackground
+import com.example.project.ui.DrawWindow
+import com.example.project.ui.GameOver
+import com.example.project.ui.ItemDialogue
+import com.example.project.ui.Title_Screen
+import com.example.project.ui.Tutorial
+
 
 
 class MainActivity : ComponentActivity() {
@@ -30,7 +41,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// The main function keeping track of the game state and the current screen
 @Composable
 fun Game() {
 
@@ -38,17 +48,15 @@ fun Game() {
     val configuration = LocalConfiguration.current
     val context = LocalContext.current
 
-
     // CREATING GAME OBJECTS
     val game =
         remember { GameManager(configuration.screenWidthDp.dp, configuration.screenHeightDp.dp) }
     val quiz = remember { Quiz(context) }
     val entity = remember { Entity() }
 
-
     // DRAWING SPRITES AND BACKGROUND
-    game.draw_background()
-    game.draw_window()
+    DrawBackground(game)
+    DrawWindow(game)
     Dpad(game, quiz, entity)
 
     when (game.GAME_STATE) {
@@ -56,12 +64,10 @@ fun Game() {
         GameState.TUTORIAL -> Tutorial(game, context)
         GameState.ACTION -> Action(game, entity)
         GameState.DIALOGUE -> Dialogue(game, context, "duck.txt", entity)
-        GameState.TASK -> quiz.Question(game, entity)
-        GameState.CORRECT_INCORRECT -> Correct_Incorrect_Dialogue(game, entity)
-        GameState.GAME_OVER -> Game_Over(game, entity)
-        GameState.ITEM_DIALOGUE -> Item_Dialogue(game, entity)
-        GameState.ATTACK_DIALOGUE -> Attack_Dialogue(game, entity)
+        GameState.TASK -> quiz.Question(game)
+        GameState.CORRECT_INCORRECT -> CorrectIncorrectDialogue(game, entity)
+        GameState.GAME_OVER -> GameOver(game, entity)
+        GameState.ITEM_DIALOGUE -> ItemDialogue(game, entity)
+        GameState.ATTACK_DIALOGUE -> AttackDialogue(game, entity)
     }
-
-
 }

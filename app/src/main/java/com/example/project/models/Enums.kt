@@ -1,0 +1,5 @@
+package com.example.project.models
+
+enum class GameState { TITLE_SCREEN, TUTORIAL, ACTION, ATTACK_DIALOGUE, ITEM_DIALOGUE, DIALOGUE, TASK, CORRECT_INCORRECT, GAME_OVER }
+enum class PlayerState { DEFAULT, ATTACK, ITEM, RUN, CORRECT, INCORRECT, ITEM_SUCCESS, ITEM_FAIL }
+enum class EnemyState { ALIVE, DEFEATED }
