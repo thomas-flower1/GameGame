@@ -1,9 +1,0 @@
-@Composable
-fun example() {
-  Text(
-    modifier.padding(10.dp),
-    text = "Hello World",
-    fontSize = 10.sp
-    )
-}
-4

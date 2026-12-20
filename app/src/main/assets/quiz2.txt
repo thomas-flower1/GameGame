@@ -1,8 +1,0 @@
-var greeting = "Hello world"
-val shape = "Circle"
-println(greeting)
-println("My favourite shape is " + shape)
-greeting = "Good Morning"
-shape = "Square"
-println(greeting)
-6

@@ -1,8 +1,0 @@
-val number1 = 10
-val number2 = 20
-if(number1 = number2) {
-    println("${number1} is the same as ${number2}")
-} else {
-    println("The numbers are not the same")
-}
-3

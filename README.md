@@ -76,18 +76,7 @@ class, which tracks the questions and solutions.
 
 The code is split across four files:
 
-- **Main functions file:** contains the functions that run based on the game
-  state. For example, the function that
-  renders the title screen lives here.
-- **Helper functions file:** contains helpers that support the main functions,
-  such as reading a file or drawing a reusable UI element.
-- **Interact file:** the core of the app. It tracks every button press and
-  progresses the state based on which button was pressed. Mainly, this handles
-  what the A button does to the game state, such as moving from the title
-  screen to the tutorial screen.
-- **Models file:** contains the class blueprints and enums used by the main
-  activity. This is where the `Entity`, `GameManager` and `Quiz` classes are
-  defined.
+
 
 
 ### Menus
@@ -108,22 +97,28 @@ TODO add screenshots from pokemon and my ui here
 ### Limitations and future improvements
 *List any limitations honestly and explain what you would improve with more time.*
 
-Limitation 1:
+**Limitation 1:**
 
-One of the main missing features that I feel this application had was the main quiz mechanic lacks any feedback. The purpose of this game is to get the user familiar with the basics of Kotlin and Jetpack compose and yet they have no way to tell where they make mistakes other than the game saying you got it right or wrong. Had I had some addiitonal time I would have added an additional game state that highlights the correct answer and a brief explanation to accompony it.
+One of the main missing features that I feel this application had was feedback for the main quiz mechanic. The purpose of this game is to familiarise users with the basics of Kotlin and Jetpack Compose, yet they have no way of knowing where they made mistakes other than the game telling them whether their answer was right or wrong. Had I had some additional time, I would have added an additional game state that highlights the correct answer and provides a brief explanation.
+
+This would have consisted of an additional game state that appears after the question. It would display the completed game code and include some type of highlighting to indicate the correct answer. On top of this, it would include one or two lines explaining why the answer was incorrect to further reinforce the concept.
 
 • Limitation 2:
 
-Anothe area which I felt was lacking was that there was only one type of quiz that was available which was the one in which the user has to idenfity the bug in the given code example. I had plans for adding another type of question in which the use would have to select the correct missing piece of code from 4 different options. Unfortunaly, jus tgettign the whole game architectur, implementing and wirign quiz questions was too time consuming and creating another new system with additional quesiotns would have taken too long to complete. This feature would have balanced it out and made sure that the user was learning the syntax in a more practical way.
+Anothe area which I felt was lacking was that there was only one type of quiz that was available which was the one in which the user has to idenfity the bug in the given code example. I had plans for adding another type of question in which the use would have to select the correct missing piece of code from 4 different options. Unfortunaly, jus tgettign the whole game architectur, implementing and wirign quiz questions was too time consuming and creating another new system with additional quesiotns would have taken too long to complete. 
+
+This feature would have balanced it out and made sure that the user was learning the syntax in a more practical way. 
 
 
 
-• Future improvement 1:
+**Future improvement 1:**
 
-One of the features that I did not have time to fix and improve was how the file system was handled. For each question in the quiz a new file needed to be created which is uncessary and messy. Rather, an improvement would to have each question be a single line in a csv fila and have a helper function read and format the text that is then displayed to the sceen. This woould mean that we would only have to maintain a single file rather than many different files for the qustions. This would also speed up the app as currently there is some delay as each time the quiz runs it has to open a new file. Instead, with this approach we could preload all the data into the app allowing for a more repsonsive application.
+I think the overall button system was very messy and given additional time would be worthy of an overhaul. If I had more time, I would definitely improve how this is handled. I think it would be better if this system were similar to how the `GameActivity` handles state. The button press would check the current state and call a function that executes code based on it, rather than relying on a long list of messy if statements. The solution I currently have in place is barely usable for this game and would not scale well for larger applications.
+
+It would also be interesting to implement an event listener, which is what other game engines use to detect button presses. I would definitely consider this area of the code the weakest part and, in hindsight, should have planned an architecture or researched how buttons are handled in other Kotlin applications before diving into an application that relied so heavily on them.
 
 
-• Future improvement 2:
+**Future improvement 2:**
 
 
 
