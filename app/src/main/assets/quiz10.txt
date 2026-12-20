@@ -1,0 +1,6 @@
+@Composable
+fun Counter() {
+    var count = 0
+    Button(onClick = { count++ }) { Text("$count") }
+}
+3

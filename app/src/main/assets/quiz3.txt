@@ -1,0 +1,7 @@
+var language = "Kotlin"
+println(language.uppercase())
+println(language.lowercase())
+if (language.isNotEmpty()) {
+    language = null
+}
+5

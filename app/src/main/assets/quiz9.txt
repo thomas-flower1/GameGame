@@ -1,0 +1,5 @@
+val items = listOf("sword", "shield", "axe", "potion")
+for (i in items.size - 1..0) {
+    println(items[i])
+}
+2

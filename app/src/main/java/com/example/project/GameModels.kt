@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -109,7 +110,7 @@ class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp) {
 }
 
 class Quiz(val context: Context) {
-    val COUNT = 2 // number of available files
+    val COUNT = 10 // number of available files
     var SOLUTION = 0
     var QUIZ_LENGTH = 0
     var QUESTION by mutableStateOf(listOf<String>())
@@ -173,20 +174,9 @@ class Quiz(val context: Context) {
 
     @Composable
     fun Question(game: GameManager, entity: Entity) {
-        new_quiz()
         Duck(game)
-
-        Box(
-            modifier = Modifier
-                .padding(top = game.SCREEN_HEIGHT * 0.32f)
-                .background(Color.White)
-                .fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            Bordered_Box(game) {
-            }
+        Bordered_Box(game) {
         }
-
         Box(
             modifier = Modifier
                 .padding(top = game.TOP_PADDING)

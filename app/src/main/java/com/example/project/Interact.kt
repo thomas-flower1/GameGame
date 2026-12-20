@@ -27,156 +27,85 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
 @Composable
+private fun DpadButton(icon: ImageVector, description: String, onClick: () -> Unit) {
+    Button(
+        shape = RoundedCornerShape(8.dp),
+        contentPadding = PaddingValues(0.dp),
+        onClick = onClick ,
+        colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+    ) {
+        Icon(imageVector = icon, contentDescription = description)
+    }
+}
+
+@Composable
+private fun ActionButton(label: String, modifier: Modifier, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.size(48.dp),
+        shape = CircleShape,
+        contentPadding = PaddingValues(0.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+    ) {
+        Text(label)
+    }
+}
+
+@Composable
 fun Dpad(game: GameManager, quiz: Quiz, entity: Entity) {
+    Box(modifier = Modifier.fillMaxSize()) {
 
-    // Defining the full screen
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-    )
-    {
-        // Box for the whole dpad - used to positon it on the screen
-        Box(
-            modifier = Modifier
-                .offset(28.dp, 550.dp)
+        // Positions the whole controller on the screen
+        Box(modifier = Modifier.offset(game.SCREEN_WIDTH * 0.05f, game.SCREEN_HEIGHT * 0.6f)) {
 
-        ) {
-
-            Column(
-
-            ) {
-                // First row
+            // Arrow buttons
+            Column {
                 Row(
                     horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .fillMaxWidth(0.5f)
+                    modifier = Modifier.fillMaxWidth(0.5f)
                 ) {
-                    Button(
-                        shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(0.dp),
-                        onClick = {
-                            handle_up(game, quiz, entity)
-
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.KeyboardArrowUp,
-                            contentDescription = "Move up",
-
-                            )
+                    DpadButton(Icons.Filled.KeyboardArrowUp, "Move up") {
+                        handle_up(game, quiz, entity)
                     }
                 }
 
-
-                // The middle row
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(0.5f)
-                ) {
-                    Button(
-                        shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(0.dp),
-                        onClick = {
-                            handle_left(game, quiz, entity)
-
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                            contentDescription = "Move Left",
-
-                            )
-
+                Row(modifier = Modifier.fillMaxWidth(0.5f)) {
+                    DpadButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Move left") {
+                        handle_left(game, quiz, entity)
                     }
-
                     Spacer(modifier = Modifier.weight(1f))
-
-                    Button(
-                        shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(0.dp),
-                        onClick = {
-                            handle_right(game, quiz, entity)
-
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = "Move Right",
-
-                            )
-
+                    DpadButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Move right") {
+                        handle_right(game, quiz, entity)
                     }
-
-
                 }
 
-                // The last row
                 Row(
-
                     horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .fillMaxWidth(0.5f)
-
-
+                    modifier = Modifier.fillMaxWidth(0.5f)
                 ) {
-
-                    Button(
-                        shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(0.dp),
-                        onClick = {
-                            handle_down(game, quiz, entity)
-
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.KeyboardArrowDown,
-                            contentDescription = "Move up",
-
-                            )
-
+                    DpadButton(Icons.Filled.KeyboardArrowDown, "Move down") {
+                        handle_down(game, quiz, entity)
                     }
                 }
-
-
             }
 
-            // Creating the select buttons
+            // A and B buttons
             Box(
                 modifier = Modifier
                     .padding(start = game.SCREEN_WIDTH * 0.6f)
                     .size(width = 110.dp, height = 90.dp)
             ) {
-                // A: top right
-                Button(
-                    onClick = { handler_a(game, quiz, entity) },
-                    modifier = Modifier
-                        .size(48.dp)
-                        .align(Alignment.TopEnd),
-                    shape = CircleShape,
-                    contentPadding = PaddingValues(0.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Black),
-                ) {
-                    Text("A")
+                ActionButton("A", Modifier.align(Alignment.TopEnd)) {
+                    handler_a(game, quiz, entity)
                 }
-
-                // B: bottom left
-                Button(
-                    onClick = { handler_b(game, quiz, entity) },
-                    modifier = Modifier
-                        .size(48.dp)
-                        .align(Alignment.BottomStart),
-                    shape = CircleShape,
-                    contentPadding = PaddingValues(0.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Black),
-                ) {
-                    Text("B")
+                ActionButton("B", Modifier.align(Alignment.BottomStart)) {
+                    handler_b(game, quiz, entity)
                 }
             }
-
-
         }
     }
 }
@@ -320,6 +249,7 @@ fun handler_a(game: GameManager, quiz: Quiz, entity: Entity) {
         entity.reset_player_state()
         game.reset_index()
         game.GAME_STATE = GameState.TASK
+        quiz.new_quiz()
 
     }
 

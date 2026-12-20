@@ -1,0 +1,5 @@
+val items = listOf("sword", "shield")
+println(items.size)
+items.add("potion")
+println(items)
+3

@@ -34,7 +34,6 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun Game() {
 
-
     // INIT
     val configuration = LocalConfiguration.current
     val context = LocalContext.current
@@ -62,18 +61,7 @@ fun Game() {
         GameState.GAME_OVER -> Game_Over(game, entity)
         GameState.ITEM_DIALOGUE -> Item_Dialogue(game, entity)
         GameState.ATTACK_DIALOGUE -> Attack_Dialogue(game, entity)
-        else -> return
     }
 
 
 }
-
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    ProjectTheme {
-
-    }
-}
-
