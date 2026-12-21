@@ -14,7 +14,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -24,6 +29,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.project.R
+import com.example.project.data.Saving
 import com.example.project.helper.readCsv
 import com.example.project.helper.readRandom
 import com.example.project.models.Entity
@@ -31,6 +37,7 @@ import com.example.project.models.GameManager
 import com.example.project.models.PlayerState
 import com.example.project.ui.theme.pixelOperator
 import com.example.project.ui.theme.vt323
+import kotlinx.coroutines.launch
 
 /** Drawing the title screen */
 @Composable
@@ -41,7 +48,7 @@ fun Title_Screen(game: GameManager) {
     ) {
         Image(
             painter = painterResource(R.drawable.title),
-            contentDescription = null,
+            contentDescription = "Title Screen. Press A to continue",
             modifier = Modifier
                 .padding(top = game.TOP_PADDING)
                 .size(
@@ -209,7 +216,23 @@ fun GameOver(game: GameManager, entity: Entity) {
     val attackPoints = entity.ATTACK_COUNT * 1
     val enemyPoints = entity.ENEMIES_DEFEATED * 20
     val total = attackPoints + enemyPoints
-    val highScore = 0 // TODO track high score
+
+
+    var highScore by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) {
+        val saved = game.dao.get("highScore") ?: 0
+        if (total > saved) {
+            game.dao.save(Saving("highScore", total))
+            highScore = total
+        } else {
+            highScore = saved
+
+        }
+
+    }
+
+
+
 
     Box(
         modifier = Modifier
