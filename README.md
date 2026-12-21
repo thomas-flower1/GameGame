@@ -29,7 +29,7 @@ _Describe some of the main features of the application._
 ### Feature 1. Actions
 The player can choose between three different actions: **Attack**, **Item** and **Run**.
 
-**Attack** deals a fixed amount of damage to the duck and progresses the game state. **Item** on the other hand, heals the player by a certain amount without exceeding the maximum health of 100. The number of times the player can heal is determined by the quantities displayed next to each healing item.
+**Attack** deals a fixed amount of damage to the duck and progresses the game state. **Item** on the other hand heals the player by a certain amount without exceeding the maximum health of 100. The number of times the player can heal is determined by the quantities displayed next to each healing item.
 
 Finally, **Run** provides a way to quit the game. Selecting this option brings up a confirmation window before the player exits to the main screen.
 
@@ -37,7 +37,7 @@ Finally, **Run** provides a way to quit the game. Selecting this option brings u
 |:-:|:-:|:-:|
 
 ### Feature 2. The Quiz Class
-This class is responsible for parsing, loading and displaying the quiz questions on the screen. Upon initialisation a single Quiz object is created, which loads the entire file into memory. Each time the player enters the "Task" game state  a random question is selected and its corresponding solution line is also retrieved.
+This class is responsible for parsing, loading and displaying the quiz questions on the screen. Upon initialisation a single Quiz object is created, which loads all the questions into memory. Each time the player enters the "Task" game state  a random question is selected and its corresponding solution line is also retrieved.
 
 The `Quiz` object contains a method responsible for displaying the selected question on the screen and handling player input through the D-pad buttons, allowing the player to select an answer.
 
@@ -48,7 +48,7 @@ Dialogue is another important part of the application. Enemy dialogue is randoml
 
 To mimic other games in this genre, each letter is appended at a fixed time interval. This is implemented in Compose using a coroutine which appends the next character after a fixed delay. Each time the string is updated, Compose detects the state change and recomposes the relevant parts of the UI to display the updated text.
 
-While the enemy dialogue is read from a file, the other dialogue sections use hardcoded values, as their contents remain the same throughout the application. An example of this is the dialogue displayed when the player answers a question correctly or incorrectly. These dialogue options are hardcoded into the functions that handle them.
+While the enemy dialogue is read from a file, the other dialogue sections use hardcoded values as their contents remain the same throughout the application. An example of this is the dialogue displayed when the player answers a question correctly or incorrectly. These dialogue options are hardcoded into the functions that handle them.
 
 Both approaches use the same helper function to implement the typewriter effect and display the characters on screen avoiding duplicated code. A visual representation of this is available in the video demo.
 
@@ -130,11 +130,11 @@ Due to the nature of my app, there is not much need for persistent data. However
 
 ## Technical implementation
 ### Kotlin Classes / Functions
-There is a total of 4 different classes implemented in this file. The first one is the GameManager, which keeps track of the index of the cursor, window dimensions and the game state. This is passed into all the main Composable functions to tell them what the game state is and help with sizing screen elements.
+There is a total of 4 different classes implemented in this file. The first one is the `GameManager`, which keeps track of the index of the cursor, window dimensions and the game state. This is passed into all the main Composable functions to tell them what the game state is and help with sizing screen elements.
 
 The next class is the Entity class. This keeps track of both the player and the enemy health. This has a small secondary function in which it keeps track of what action the player has chosen. When in the "Action" state, it keeps track of the player's choice, storing either _attack_, _item_ or _run_. It contains helper functions for increasing and decreasing both the player and enemy health.
 
-Another important class is the Quiz class, which loads all the questions, keeps track of the current one and compares the index with the solution index. It contains a helper Composable which displays the question on the screen and updates the cursor based on the D-pad button presses.
+Another important class is the `Quiz` class, which loads all the questions, keeps track of the current one and compares the index with the solution index. It contains a helper Composable which displays the question on the screen and updates the cursor based on the D-pad button presses.
 
 There is one small class called Item. This is a simple class I used to define the quantity and heal amount of all the items the player has.
 
@@ -143,7 +143,7 @@ The only functions of note in this project were the helper functions that were u
 ### Navigation
 Navigation is based on what you have selected with the D-pad and confirmed by pressing the A button. This makes navigation very intuitive and straightforward as it is as easy as selecting the option you want and confirming with the A button. It doesn't get any simpler than that.
 
-To organise the UI elements, Column and Grid layouts were used extensively. Looking closerr at the UI elements, you realise that they are everywhere. For example, the health bar has two rows, one for the name and one for the text. The action menu uses Grid and Column layouts to render the text within the grid and so on.
+To organise the UI elements, Column and Grid layouts were used extensively. Looking closer at the UI elements, you realise that they are everywhere. For example, the health bar has two rows, one for the name and one for the text. The action menu uses Grid and Column layouts to render the text within the grid and so on.
 ### Persistent Data and Architecture Choices
 The data was discussed more extensively above. Text files and CSV files were used for the dialogue and the tutorial text, while Room was used for keeping track of the high score.
 
@@ -211,6 +211,7 @@ For the ASCII art generation:
 - **Text:** [ASCII Text Generator](https://patorjk.com/software/taag/#p=display&f=Bleach&t=Hello&x=none&v=4&h=4&w=80&we=false&ft=thedraw)
 - **Creating the duck sprite:** [ASCII Draw Studio](https://www.asciiart.eu/ascii-draw-studio/app)
 
+*AI was used for learning Kotlin syntax but all the code and implementations are my own*
 ## Screen Structure Table
 *Changed the example table to better fit my game*
 
