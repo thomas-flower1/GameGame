@@ -142,6 +142,7 @@ fun handlerA(game: GameManager, quiz: Quiz, entity: Entity) {
             game.GAME_STATE = GameState.DIALOGUE
 
         }
+        quiz.resetIndex()
 
         entity.resetPlayerState()
     } else if (game.GAME_STATE == GameState.GAME_OVER) {

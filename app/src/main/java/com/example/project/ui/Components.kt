@@ -63,10 +63,9 @@ import kotlinx.coroutines.delay
 /** Drawing the duck sprite */
 @Composable
 fun Duck(game: GameManager) {
-
     Image(
         painter = painterResource(R.drawable.duck),
-        contentDescription = null,
+        contentDescription = "A sprite of a duck.",
         modifier = Modifier
             .offset(game.WINDOW_WIDTH * 0.6f, game.WINDOW_HEIGHT * 0.2f)
             .size(

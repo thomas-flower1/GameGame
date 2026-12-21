@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.room.Room
+import com.example.project.data.AppDatabase
 import com.example.project.helper.readQuestions
 import com.example.project.ui.BorderedBox
 import com.example.project.ui.Duck
@@ -30,7 +32,7 @@ import kotlin.random.nextInt
 
 class Item(val name: String, var quantity: Int, val heal_amount: Float)
 
-class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp) {
+class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp, context: Context) {
     var INDEX by mutableIntStateOf(0)
     var GAME_STATE by mutableStateOf(GameState.TITLE_SCREEN)
 
@@ -38,6 +40,12 @@ class GameManager(val SCREEN_WIDTH: Dp, val SCREEN_HEIGHT: Dp) {
     var WINDOW_WIDTH = 0.dp
     var WINDOW_HEIGHT = 0.dp
     var TOP_PADDING = 0.dp
+
+    // ROOM
+    private val db = Room.databaseBuilder(
+        context.applicationContext, AppDatabase::class.java, "app.db"
+    ).build()
+    val dao = db.savingDao()
 
     val DIALOGUE_DELAY = 40L
     val FONT_SIZE = 24.sp
@@ -73,6 +81,7 @@ class Quiz(val context: Context) {
     var INDEX by mutableStateOf(0)
         private set
     val questions = readQuestions(context, filename)
+
 
 
     fun newQuiz() {

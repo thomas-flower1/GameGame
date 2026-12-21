@@ -50,7 +50,7 @@ fun Game() {
 
     // CREATING GAME OBJECTS
     val game =
-        remember { GameManager(configuration.screenWidthDp.dp, configuration.screenHeightDp.dp) }
+        remember { GameManager(configuration.screenWidthDp.dp, configuration.screenHeightDp.dp, context) }
     val quiz = remember { Quiz(context) }
     val entity = remember { Entity() }
 
