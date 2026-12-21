@@ -59,7 +59,7 @@ Once the player loses all their health, the game transitions from the main game 
 
 The completed Game Over screen, including the scoring information, can be seen below:
 
-![[high_score.png|265]]
+![High Score](high_score.png)
 
 *The persistent data can be seen here as the high score is being fetched from the Room Database*
 ## App Structure
